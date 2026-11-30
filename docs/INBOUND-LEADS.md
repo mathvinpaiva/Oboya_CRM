@@ -34,7 +34,7 @@ const rawBody = JSON.stringify(payload);
 const t = Math.floor(Date.now() / 1000);
 const v1 = createHmac("sha256", process.env.INBOUND_LEADS_SECRET!).update(`${t}.${rawBody}`).digest("hex");
 
-const res = await fetch(`${process.env.CRM_URL}/api/inbound/leads`, {
+const res = await fetch(process.env.CRM_INBOUND_URL!, {
   method: "POST",
   headers: {
     "Content-Type": "application/json",
@@ -77,8 +77,15 @@ curl -X POST http://localhost:3000/api/inbound/leads \
 Or let the helper print the command (the secret is read from env and never printed):
 
 ```bash
-INBOUND_LEADS_SECRET=… node scripts/inbound-sign.mjs payload.json [url] [idempotency-key]
+read -rs INBOUND_LEADS_SECRET && export INBOUND_LEADS_SECRET   # keeps the secret out of shell history
+node scripts/inbound-sign.mjs payload.json [url] [idempotency-key]
 ```
+
+The printed curl command is replayable for 5 minutes.
+
+### Other session-less routes
+
+`/api/inbound/leads` is the only route authenticated by an HMAC signature. The other `/api` routes that run without a user session authenticate themselves: the cron routes (`/api/crm/automation/cron`, `/api/crm/industry-news/cron`, `Authorization: Bearer CRON_SECRET`) and the Casdoor flows (`/api/auth/casdoor/login`, `logout`, `backchannel-logout`, and the auth callbacks). Every other `/api/crm/**` route calls `crmGuard`.
 
 ## Payloads
 
@@ -196,7 +203,7 @@ The website should retry on `5xx` and network errors (with backoff, same body, s
 
 Matched on `lower(email)` among non-deleted leads (the same key as the `crm_leads_email_live_uq` index):
 
-- **Open lead** (not converted, any status): a `note` activity (status `done`) is added to the lead with a summary of the submission, `meta = { inbound, type, source, referenceId?, idempotencyKey?, locale?, submittedAt? }` and `external_ref` = the idempotency key. The lead's `last_activity_at` is bumped. The lead's fields are **not** overwritten. Owner of the note = lead owner.
+- **Open lead** (not converted, any status): a `note` activity (status `done`) is added to the lead with a summary of the submission, `meta = { inbound, type, source, referenceId?, idempotencyKey?, locale?, submittedAt? }` and `external_ref` = the idempotency key and `meta.idempotencyKey` = `idem:<key>`. The lead's `last_activity_at` is bumped. The lead's fields are **not** overwritten. Owner of the note = lead owner.
 - **Converted lead:** the note goes to the converted contact (`what_object = 'contact'`, `who_contact_id` = the contact, owner = contact owner). If that contact was deleted, the note goes to the lead.
 - **No match:** a new lead is created.
 
@@ -207,10 +214,23 @@ Contacts and accounts are not matched directly. Concurrent requests for the same
 The key is the `Idempotency-Key` header (stored as `idem:<key>`), and for quotes also `rfq:<referenceId>`.
 
 - A new lead stores the primary key in `crm_leads.external_ref`: `rfq:<referenceId>` for quotes, `idem:<key>` for contacts.
-- A dedupe note stores it in `crm_activities.external_ref`, and the header key in `meta.idempotencyKey`.
+- A dedupe note stores it in `crm_activities.external_ref`, and the header key in `meta.idempotencyKey`, stored as `idem:<key>` (with the prefix).
 - `crm_leads.external_ref` is unique among non-deleted leads only. A key that matches only a soft-deleted lead is not a replay: the submission is processed as new.
-- Before doing anything, the endpoint looks for any of the keys on a live (non-deleted) lead `external_ref`, an activity `external_ref` or an activity `meta.idempotencyKey`. On a hit it returns `200` with the original ids and `replayed: true` and writes nothing.
+- Before doing anything, the endpoint looks for any of the keys on a live (non-deleted) lead `external_ref`, an activity `external_ref` or an activity `meta.idempotencyKey`. On a hit it returns `200` with the original ids and `replayed: true` and writes nothing. A hit on a dedupe note returns `{ leadId | contactId, deduplicated: true, replayed: true }`.
 - A contact sent without `Idempotency-Key` has no idempotency: a retry adds another note to the same lead. The website should always send its submission id.
+
+## Backfill
+
+To re-send old submissions, send one request at a time with `Idempotency-Key` = the website submission id (quotes also keep the same `referenceId`). Each request needs a fresh signature; back off and retry on `5xx`.
+
+Re-running is safe. Before writing, the replay lookup checks the live lead `external_ref`, the activity `external_ref` and the activity `meta.idempotencyKey`. On a hit it returns `200` with `replayed: true` and writes nothing.
+
+Caveats:
+
+- (a) If the submission's lead (or the lead/contact holding its dedupe note) was soft-deleted, the submission is processed as new, by design. A backfilled submission whose email matches a live lead becomes a note on that lead (or its converted contact), not a new lead.
+- (b) Backfilled leads are created now, with status `new` and `created_at = now()`, so Automation applies to them: assignment rules and round-robin (which advances `inbound_rr_cursor`) and `lead_assigned` notifications. First-response SLA escalation also applies once `lead_sla_hours.overdue` passes (default 48 h): an urgent task for the manager and an `sla_escalation` notification, up to 500 leads per run. Recommendation: pause the SLA alert rule in /automation → Alerts & SLA during and after a backfill until the backfilled leads have been worked, or accept the escalations.
+- (c) Keys must be unique across contact and quote submissions. A reused quote `referenceId` is treated as a replay: `200 replayed`, the submission is dropped.
+- (d) A contact sent without `Idempotency-Key` is not idempotent: a re-send adds another note.
 
 ## Owner assignment (D3)
 

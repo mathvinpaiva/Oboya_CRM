@@ -3,7 +3,9 @@
 // X-Oboya-Signature header for the given JSON file. The secret is read from
 // INBOUND_LEADS_SECRET and is never printed.
 //
-//   INBOUND_LEADS_SECRET=… node scripts/inbound-sign.mjs payload.json [url] [idempotency-key]
+//   read -rs INBOUND_LEADS_SECRET && export INBOUND_LEADS_SECRET   # keeps it out of shell history
+//   node scripts/inbound-sign.mjs payload.json [url] [idempotency-key]
+// The printed command is replayable for 5 minutes.
 import { createHmac } from "node:crypto";
 import { readFileSync } from "node:fs";
 
@@ -19,9 +21,9 @@ if (!secret) {
 }
 
 // Sign the exact bytes that will be sent (--data-binary @file).
-const body = readFileSync(file, "utf8");
+const body = readFileSync(file);
 const t = Math.floor(Date.now() / 1000);
-const v1 = createHmac("sha256", secret).update(`${t}.${body}`, "utf8").digest("hex");
+const v1 = createHmac("sha256", secret).update(`${t}.`, "utf8").update(body).digest("hex");
 const q = (s) => `'${String(s).replace(/'/g, `'\\''`)}'`;
 
 const lines = [
