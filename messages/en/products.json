@@ -1,0 +1,129 @@
+{
+  "title": "Products",
+  "singular": "Product",
+  "description": "Read-only catalog synced from the website.",
+  "list": {
+    "searchPlaceholder": "Search by SKU or name",
+    "empty": "No products have been synced yet.",
+    "emptyFiltered": "No products match these filters.",
+    "count": "{count, plural, one {# product} other {# products}}",
+    "morePrices": "+{count}",
+    "noPrices": "No prices"
+  },
+  "filters": {
+    "category": "Category",
+    "subcategory": "Subcategory",
+    "allCategories": "All categories",
+    "allSubcategories": "All subcategories",
+    "active": "Status",
+    "activeOnly": "Active",
+    "inactiveOnly": "Inactive",
+    "all": "All"
+  },
+  "fields": {
+    "name": "Name",
+    "sku": "SKU",
+    "brand": "Brand",
+    "category": "Category",
+    "subcategory": "Subcategory",
+    "saleMode": "Sale mode",
+    "moq": "Minimum order quantity",
+    "stockStatus": "Stock status",
+    "stockQuantity": "Stock quantity",
+    "tags": "Tags",
+    "image": "Image",
+    "prices": "Prices",
+    "enabledCountries": "Enabled countries",
+    "availability": "Availability",
+    "websiteUpdatedAt": "Updated on website",
+    "websiteDeletedAt": "Deleted on website",
+    "missingSince": "Missing on website since",
+    "syncedAt": "Last synced",
+    "id": "Website ID"
+  },
+  "saleMode": {
+    "stock": "In stock",
+    "quote": "On quote"
+  },
+  "status": {
+    "active": "Active",
+    "inactive": "Inactive",
+    "draft": "Draft",
+    "published": "Published",
+    "archived": "Archived",
+    "deletedOnSite": "Deleted on site",
+    "missingOnSite": "Missing on site",
+    "unknown": "Unknown"
+  },
+  "detail": {
+    "back": "Back to products",
+    "overview": "Overview",
+    "pricesTitle": "Prices by currency",
+    "pricesEmpty": "No prices were published for this product.",
+    "marketsTitle": "Markets",
+    "variantsTitle": "Color variants",
+    "descriptionTitle": "Description",
+    "syncTitle": "Sync information",
+    "currency": "Currency",
+    "amount": "Price",
+    "unlimited": "Unlimited",
+    "available": "Available",
+    "unavailable": "Unavailable",
+    "idsNote": "Category, subcategory and brand are shown as website ids."
+  },
+  "sync": {
+    "title": "Catalog sync",
+    "notConfigured": "Sync is disabled until the website catalog connection is configured.",
+    "reason": {
+      "missing_url": "The catalog URL is not set.",
+      "invalid_url": "The catalog URL is not valid.",
+      "missing_secret": "The shared secret is not set.",
+      "secret_too_short": "The shared secret is too short.",
+      "secret_reused": "The shared secret must differ from the inbound leads secret."
+    },
+    "lastSuccess": "Last successful sync",
+    "lastRun": "Last run",
+    "never": "Never",
+    "lastFullSweep": "Last full sweep",
+    "sweepInProgress": "A full sweep is in progress and will resume on the next run.",
+    "running": "A sync is running now.",
+    "rateLimitedUntil": "The website asked us to wait. Next attempt after {time}.",
+    "counts": "{received} received, {upserted} updated, {unchanged} unchanged, {skipped} skipped, {deactivated} retired",
+    "mode": "Mode",
+    "modeIncremental": "Incremental",
+    "modeFull": "Full sweep",
+    "syncNow": "Sync now",
+    "syncing": "Syncing...",
+    "disabledHint": "Sync now is unavailable until the connection is configured.",
+    "result": {
+      "ok": "Sync finished.",
+      "partial": "Sync paused after part of the catalog. Run it again to continue.",
+      "skipped": "Sync was skipped.",
+      "locked": "Another sync is already running.",
+      "failed": "Sync failed.",
+      "rateLimited": "The website is rate limiting requests. Try again later.",
+      "notConfigured": "Sync is not configured."
+    },
+    "error": {
+      "cursor_rejected": "The website rejected the saved position; it will restart.",
+      "unauthorized": "The website rejected the signature.",
+      "rate_limited": "The website is rate limiting requests.",
+      "upstream_error": "The website returned an error.",
+      "network": "The website could not be reached.",
+      "invalid_response": "The website response was not valid.",
+      "lock_lost": "The sync lock was lost.",
+      "db_error": "A database error stopped the sync.",
+      "sweep_empty": "A full sweep returned no products, so nothing was retired."
+    },
+    "status": {
+      "ok": "OK",
+      "partial": "Partial",
+      "skipped": "Skipped",
+      "failed": "Failed"
+    }
+  },
+  "comingNext": {
+    "title": "Coming next",
+    "description": "These parts of products are planned and not available yet."
+  }
+}

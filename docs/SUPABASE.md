@@ -123,6 +123,8 @@ Copy `.env.example` to `.env.local` and fill:
 | `CRM_AI_API_KEY` | server only | optional; enables Industry News AI translation/summary via an OpenAI-compatible endpoint |
 | `CRM_AI_BASE_URL` | server only | optional; defaults to `https://api.openai.com/v1` |
 | `CRM_AI_MODEL` | server only | optional; defaults to `gpt-4o-mini` |
+| `WEBSITE_CATALOG_URL` | server only | full https URL of the website catalog endpoint (Contract B); see `docs/PRODUCTS-SYNC.md` |
+| `CRM_CATALOG_SECRET` | server only | HMAC secret shared with the website, >= 32 chars, different from `INBOUND_LEADS_SECRET` |
 | `CRON_SECRET` | server only | required by `/api/crm/industry-news/cron`; Vercel Cron sends it as `Authorization: Bearer <secret>` |
 | `EMAIL_CREDENTIALS_KEY` | server only | 32 random bytes in base64 (`openssl rand -base64 32`); encrypts per-user SMTP/IMAP passwords. Changing it invalidates saved mailboxes. |
 | `ADMIN_EMAIL`, `ADMIN_PASSWORD`, `ADMIN_NAME` | `npm run create-admin` | do not commit |

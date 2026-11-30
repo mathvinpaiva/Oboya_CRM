@@ -80,7 +80,8 @@
     "setup_picklists": "Setup: Picklists",
     "setup_lead_assignment": "Setup: Lead assignment",
     "audit_logs": "Audit log",
-    "automation": "Automation"
+    "automation": "Automation",
+    "products": "Products (Edit = Sync now)"
   },
   "landing": {
     "title": "Setup",

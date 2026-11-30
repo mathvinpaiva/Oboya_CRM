@@ -1,0 +1,129 @@
+{
+  "title": "Produtos",
+  "singular": "Produto",
+  "description": "Catálogo somente leitura sincronizado do site.",
+  "list": {
+    "searchPlaceholder": "Buscar por SKU ou nome",
+    "empty": "Nenhum produto foi sincronizado ainda.",
+    "emptyFiltered": "Nenhum produto corresponde a esses filtros.",
+    "count": "{count, plural, one {# produto} other {# produtos}}",
+    "morePrices": "+{count}",
+    "noPrices": "Sem preços"
+  },
+  "filters": {
+    "category": "Categoria",
+    "subcategory": "Subcategoria",
+    "allCategories": "Todas as categorias",
+    "allSubcategories": "Todas as subcategorias",
+    "active": "Status",
+    "activeOnly": "Ativos",
+    "inactiveOnly": "Inativos",
+    "all": "Todos"
+  },
+  "fields": {
+    "name": "Nome",
+    "sku": "SKU",
+    "brand": "Marca",
+    "category": "Categoria",
+    "subcategory": "Subcategoria",
+    "saleMode": "Modo de venda",
+    "moq": "Quantidade mínima de pedido",
+    "stockStatus": "Status do estoque",
+    "stockQuantity": "Quantidade em estoque",
+    "tags": "Tags",
+    "image": "Imagem",
+    "prices": "Preços",
+    "enabledCountries": "Países habilitados",
+    "availability": "Disponibilidade",
+    "websiteUpdatedAt": "Atualizado no site",
+    "websiteDeletedAt": "Excluído no site",
+    "missingSince": "Ausente no site desde",
+    "syncedAt": "Última sincronização",
+    "id": "ID no site"
+  },
+  "saleMode": {
+    "stock": "Em estoque",
+    "quote": "Sob cotação"
+  },
+  "status": {
+    "active": "Ativo",
+    "inactive": "Inativo",
+    "draft": "Rascunho",
+    "published": "Publicado",
+    "archived": "Arquivado",
+    "deletedOnSite": "Excluído no site",
+    "missingOnSite": "Ausente no site",
+    "unknown": "Desconhecido"
+  },
+  "detail": {
+    "back": "Voltar para produtos",
+    "overview": "Visão geral",
+    "pricesTitle": "Preços por moeda",
+    "pricesEmpty": "Nenhum preço foi publicado para este produto.",
+    "marketsTitle": "Mercados",
+    "variantsTitle": "Variantes de cor",
+    "descriptionTitle": "Descrição",
+    "syncTitle": "Informações de sincronização",
+    "currency": "Moeda",
+    "amount": "Preço",
+    "unlimited": "Ilimitado",
+    "available": "Disponível",
+    "unavailable": "Indisponível",
+    "idsNote": "Categoria, subcategoria e marca são exibidas como IDs do site."
+  },
+  "sync": {
+    "title": "Sincronização do catálogo",
+    "notConfigured": "A sincronização fica desativada até que a conexão com o catálogo do site seja configurada.",
+    "reason": {
+      "missing_url": "A URL do catálogo não está definida.",
+      "invalid_url": "A URL do catálogo não é válida.",
+      "missing_secret": "O segredo compartilhado não está definido.",
+      "secret_too_short": "O segredo compartilhado é muito curto.",
+      "secret_reused": "O segredo compartilhado deve ser diferente do segredo de leads de entrada."
+    },
+    "lastSuccess": "Última sincronização bem-sucedida",
+    "lastRun": "Última execução",
+    "never": "Nunca",
+    "lastFullSweep": "Última varredura completa",
+    "sweepInProgress": "Uma varredura completa está em andamento e continuará na próxima execução.",
+    "running": "Uma sincronização está em andamento.",
+    "rateLimitedUntil": "O site pediu para aguardarmos. Próxima tentativa após {time}.",
+    "counts": "{received} recebidos, {upserted} atualizados, {unchanged} sem alteração, {skipped} ignorados, {deactivated} desativados",
+    "mode": "Modo",
+    "modeIncremental": "Incremental",
+    "modeFull": "Varredura completa",
+    "syncNow": "Sincronizar agora",
+    "syncing": "Sincronizando...",
+    "disabledHint": "A sincronização imediata fica indisponível até que a conexão seja configurada.",
+    "result": {
+      "ok": "Sincronização concluída.",
+      "partial": "Sincronização pausada após parte do catálogo. Execute novamente para continuar.",
+      "skipped": "A sincronização foi ignorada.",
+      "locked": "Outra sincronização já está em andamento.",
+      "failed": "A sincronização falhou.",
+      "rateLimited": "O site está limitando as requisições. Tente novamente mais tarde.",
+      "notConfigured": "A sincronização não está configurada."
+    },
+    "error": {
+      "cursor_rejected": "O site rejeitou a posição salva; a sincronização será reiniciada.",
+      "unauthorized": "O site rejeitou a assinatura.",
+      "rate_limited": "O site está limitando as requisições.",
+      "upstream_error": "O site retornou um erro.",
+      "network": "Não foi possível acessar o site.",
+      "invalid_response": "A resposta do site não era válida.",
+      "lock_lost": "O bloqueio de sincronização foi perdido.",
+      "db_error": "Um erro de banco de dados interrompeu a sincronização.",
+      "sweep_empty": "Uma varredura completa não retornou produtos, então nada foi desativado."
+    },
+    "status": {
+      "ok": "OK",
+      "partial": "Parcial",
+      "skipped": "Ignorada",
+      "failed": "Falhou"
+    }
+  },
+  "comingNext": {
+    "title": "Em breve",
+    "description": "Estas partes de produtos estão planejadas e ainda não estão disponíveis."
+  }
+}

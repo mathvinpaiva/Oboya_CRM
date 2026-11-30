@@ -1,0 +1,129 @@
+{
+  "title": "产品",
+  "singular": "产品",
+  "description": "从官网同步的只读产品目录。",
+  "list": {
+    "searchPlaceholder": "按 SKU 或名称搜索",
+    "empty": "尚未同步任何产品。",
+    "emptyFiltered": "没有符合这些筛选条件的产品。",
+    "count": "{count, plural, other {# 个产品}}",
+    "morePrices": "+{count}",
+    "noPrices": "无价格"
+  },
+  "filters": {
+    "category": "类别",
+    "subcategory": "子类别",
+    "allCategories": "所有类别",
+    "allSubcategories": "所有子类别",
+    "active": "状态",
+    "activeOnly": "启用",
+    "inactiveOnly": "停用",
+    "all": "全部"
+  },
+  "fields": {
+    "name": "名称",
+    "sku": "SKU",
+    "brand": "品牌",
+    "category": "类别",
+    "subcategory": "子类别",
+    "saleMode": "销售方式",
+    "moq": "最小起订量",
+    "stockStatus": "库存状态",
+    "stockQuantity": "库存数量",
+    "tags": "标签",
+    "image": "图片",
+    "prices": "价格",
+    "enabledCountries": "已启用国家/地区",
+    "availability": "可用性",
+    "websiteUpdatedAt": "官网更新时间",
+    "websiteDeletedAt": "官网删除时间",
+    "missingSince": "自以下时间起官网缺失",
+    "syncedAt": "上次同步",
+    "id": "官网 ID"
+  },
+  "saleMode": {
+    "stock": "现货",
+    "quote": "按报价"
+  },
+  "status": {
+    "active": "启用",
+    "inactive": "停用",
+    "draft": "草稿",
+    "published": "已发布",
+    "archived": "已归档",
+    "deletedOnSite": "官网已删除",
+    "missingOnSite": "官网缺失",
+    "unknown": "未知"
+  },
+  "detail": {
+    "back": "返回产品列表",
+    "overview": "概览",
+    "pricesTitle": "按币种划分的价格",
+    "pricesEmpty": "该产品未发布任何价格。",
+    "marketsTitle": "市场",
+    "variantsTitle": "颜色款式",
+    "descriptionTitle": "描述",
+    "syncTitle": "同步信息",
+    "currency": "币种",
+    "amount": "价格",
+    "unlimited": "不限",
+    "available": "可用",
+    "unavailable": "不可用",
+    "idsNote": "类别、子类别和品牌显示为官网 ID。"
+  },
+  "sync": {
+    "title": "目录同步",
+    "notConfigured": "在配置官网目录连接之前,同步已停用。",
+    "reason": {
+      "missing_url": "未设置目录 URL。",
+      "invalid_url": "目录 URL 无效。",
+      "missing_secret": "未设置共享密钥。",
+      "secret_too_short": "共享密钥太短。",
+      "secret_reused": "共享密钥必须与入站线索密钥不同。"
+    },
+    "lastSuccess": "上次成功同步",
+    "lastRun": "上次运行",
+    "never": "从未",
+    "lastFullSweep": "上次全量扫描",
+    "sweepInProgress": "全量扫描正在进行,将在下次运行时继续。",
+    "running": "同步正在运行。",
+    "rateLimitedUntil": "官网要求我们稍候。下次尝试时间:{time}之后。",
+    "counts": "已接收 {received},已更新 {upserted},未变化 {unchanged},已跳过 {skipped},已下架 {deactivated}",
+    "mode": "模式",
+    "modeIncremental": "增量",
+    "modeFull": "全量扫描",
+    "syncNow": "立即同步",
+    "syncing": "同步中...",
+    "disabledHint": "在配置连接之前,无法立即同步。",
+    "result": {
+      "ok": "同步已完成。",
+      "partial": "同步在处理部分目录后暂停。请再次运行以继续。",
+      "skipped": "同步已跳过。",
+      "locked": "另一项同步正在运行。",
+      "failed": "同步失败。",
+      "rateLimited": "官网正在限制请求。请稍后重试。",
+      "notConfigured": "同步未配置。"
+    },
+    "error": {
+      "cursor_rejected": "官网拒绝了已保存的位置;将重新开始。",
+      "unauthorized": "官网拒绝了签名。",
+      "rate_limited": "官网正在限制请求。",
+      "upstream_error": "官网返回了错误。",
+      "network": "无法连接到官网。",
+      "invalid_response": "官网响应无效。",
+      "lock_lost": "同步锁已丢失。",
+      "db_error": "数据库错误导致同步中止。",
+      "sweep_empty": "全量扫描未返回任何产品,因此未下架任何产品。"
+    },
+    "status": {
+      "ok": "正常",
+      "partial": "部分完成",
+      "skipped": "已跳过",
+      "failed": "失败"
+    }
+  },
+  "comingNext": {
+    "title": "即将推出",
+    "description": "产品的这些部分已在规划中,暂不可用。"
+  }
+}

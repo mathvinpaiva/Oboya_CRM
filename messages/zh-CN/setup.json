@@ -80,7 +80,8 @@
     "setup_picklists": "设置：选项列表",
     "setup_lead_assignment": "设置：线索分配",
     "audit_logs": "审计日志",
-    "automation": "自动化"
+    "automation": "自动化",
+    "products": "产品(编辑 = 立即同步)"
   },
   "landing": {
     "title": "设置",

@@ -80,7 +80,8 @@
     "setup_picklists": "Configuração: Listas de opções",
     "setup_lead_assignment": "Configuração: Atribuição de leads",
     "audit_logs": "Log de auditoria",
-    "automation": "Automação"
+    "automation": "Automação",
+    "products": "Produtos (Editar = Sincronizar agora)"
   },
   "landing": {
     "title": "Configuração",

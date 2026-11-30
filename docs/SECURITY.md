@@ -49,6 +49,13 @@ Apply this checklist at deploy time. The CRM holds customer and lead personal da
 - The route uses the service role only from `src/lib/crm/server/admin-only/industry-news-cron.ts`. The hardened RPCs accept the service role **only** for the global config row; ordinary users cannot reach them even by direct REST calls because RLS and `crm_is_admin()` still apply to user sessions.
 - `CRON_SECRET` is server-only: generate it with `openssl rand -hex 32`, set it in Vercel as a sensitive env var, never prefix it `NEXT_PUBLIC_`, and rotate it if it may have leaked.
 
+## 4c. Products catalog sync (`GET /api/crm/products/cron`, `POST /api/crm/products/sync`)
+
+- The cron route (daily, `0 1 * * *`) requires `Authorization: Bearer <CRON_SECRET>` like the other crons (503 without the secret, 401 on a bad header). "Sync now" requires `products.edit` (super admin by default), is rate limited to 3 runs per 5 minutes per user and validates its body with zod.
+- The service role is used only in `src/lib/crm/server/admin-only/products-sync.ts`, to call the three `crm_products_sync_*` functions. They are `security definer`, pin `search_path`, and `EXECUTE` is granted to `service_role` only. `crm_products` is select-only for clients (policy on `products.view`); `crm_products_sync_state` has no client grants.
+- Outbound requests are HMAC-signed with `CRM_CATALOG_SECRET` (server-only, >= 32 characters, different from `INBOUND_LEADS_SECRET`, never `NEXT_PUBLIC_`), use `redirect: "error"` and a 5 MB response cap. Secrets, signatures, cursors and response bodies are never logged or stored; stored errors are an allowlisted code plus the HTTP status.
+- `crm_products_sync_status()` shows view-only users counts and times, and the error code only to users with `products.edit`. It never returns cursors, tokens or the actor.
+
 ## 5. Headers
 
 `next.config.ts` sets these on every path:
@@ -62,9 +69,9 @@ Apply this checklist at deploy time. The CRM holds customer and lead personal da
 
 ## 6. Secrets hygiene
 
-- Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `INBOUND_LEADS_SECRET`, the DB password, and `ADMIN_*` / `DEMO_PASSWORD`. None of them may ever get a `NEXT_PUBLIC_` prefix.
+- Server-only: `SUPABASE_SERVICE_ROLE_KEY`, `INBOUND_LEADS_SECRET`, `CRM_CATALOG_SECRET`, the DB password, and `ADMIN_*` / `DEMO_PASSWORD`. None of them may ever get a `NEXT_PUBLIC_` prefix.
 - `.env.local` and `.env` are git-ignored. `.env.example` holds names only. Agents never read or print `.env*`.
-- Vercel: set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `INBOUND_LEADS_SECRET`, `CRON_SECRET`, and optionally `CRM_REQUIRE_MFA`. Mark the secret ones as sensitive. Do not set `SEED_*` or `ADMIN_*` there.
+- Vercel: set `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY`, `SUPABASE_SERVICE_ROLE_KEY`, `NEXT_PUBLIC_SITE_URL`, `INBOUND_LEADS_SECRET`, `CRON_SECRET`, `WEBSITE_CATALOG_URL`, `CRM_CATALOG_SECRET`, and optionally `CRM_REQUIRE_MFA`. Mark the secret ones as sensitive. Do not set `SEED_*` or `ADMIN_*` there.
 
 > **Action items before production:**
 > 1. **Rotate the `service_role` key and the database password.** Both were shared during setup. Rotate the key under Project Settings → API (JWT keys), reset the DB password under Project Settings → Database, then update Vercel and any local `.env.local`.

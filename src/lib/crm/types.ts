@@ -8,6 +8,7 @@ export const CRM_MODULES = [
   "opportunities",
   "activities",
   "cases",
+  "products",
   "email",
   "reports",
   "automation",

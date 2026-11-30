@@ -16,10 +16,10 @@
   "modules": {
     "products": {
       "title": "Products & Price Books",
-      "summary": "One product catalog shared with the website shop, priced per country and currency.",
+      "summary": "The website product catalog, synced into the CRM and ready to browse by SKU, price and availability.",
       "description": "Products are synced from the website marketplace catalog, so a product keeps the same SKU in the shop, in quotes and in the CRM. Price books hold the list price of each product per country and currency (BRL, USD, EUR, CNY). Reps add products from the right price book to an opportunity as line items, and the opportunity amount is then calculated from those lines instead of typed by hand.",
       "capabilities": {
-        "catalogSync": "Scheduled sync of products, SKUs, families and units from the website marketplace catalog",
+        "catalogSync": "Scheduled and on-demand sync of products, SKUs, prices and availability from the website catalog",
         "priceBooks": "Price books per country and currency, with a standard book and regional books",
         "lineItems": "Opportunity line items with quantity, unit price and discount; the amount is calculated from the lines",
         "multiCurrency": "Each opportunity is priced from a price book in its own currency",

@@ -16,10 +16,10 @@
   "modules": {
     "products": {
       "title": "Produtos e tabelas de preço",
-      "summary": "Um único catálogo de produtos compartilhado com a loja do site, com preços por país e moeda.",
+      "summary": "O catálogo de produtos do site, sincronizado com o CRM e pronto para consulta por SKU, preço e disponibilidade.",
       "description": "Os produtos são sincronizados a partir do catálogo do marketplace do site, para que cada produto mantenha o mesmo SKU na loja, nas cotações e no CRM. As tabelas de preço guardam o preço de lista de cada produto por país e moeda (BRL, USD, EUR, CNY). Os vendedores adicionam produtos da tabela de preço correta à oportunidade como itens de linha, e o valor da oportunidade passa a ser calculado a partir desses itens, em vez de digitado à mão.",
       "capabilities": {
-        "catalogSync": "Sincronização agendada de produtos, SKUs, famílias e unidades a partir do catálogo do marketplace do site",
+        "catalogSync": "Sincronização agendada e sob demanda de produtos, SKUs, preços e disponibilidade do catálogo do site",
         "priceBooks": "Tabelas de preço por país e moeda, com uma tabela padrão e tabelas regionais",
         "lineItems": "Itens de linha na oportunidade com quantidade, preço unitário e desconto; o valor é calculado a partir dos itens",
         "multiCurrency": "Cada oportunidade é precificada a partir de uma tabela de preço na sua própria moeda",

@@ -16,10 +16,10 @@
   "modules": {
     "products": {
       "title": "Productos y listas de precios",
-      "summary": "Un único catálogo de productos compartido con la tienda del sitio web, con precios por país y moneda.",
+      "summary": "El catálogo de productos del sitio web, sincronizado con el CRM y listo para consultar por SKU, precio y disponibilidad.",
       "description": "Los productos se sincronizan desde el catálogo del marketplace del sitio web, de modo que cada producto conserva el mismo SKU en la tienda, en las cotizaciones y en el CRM. Las listas de precios guardan el precio de lista de cada producto por país y moneda (BRL, USD, EUR, CNY). Los comerciales añaden a la oportunidad productos de la lista de precios adecuada como partidas, y el importe de la oportunidad se calcula a partir de esas partidas en lugar de escribirse a mano.",
       "capabilities": {
-        "catalogSync": "Sincronización programada de productos, SKU, familias y unidades desde el catálogo del marketplace del sitio web",
+        "catalogSync": "Sincronización programada y bajo demanda de productos, SKUs, precios y disponibilidad desde el catálogo del sitio web",
         "priceBooks": "Listas de precios por país y moneda, con una lista estándar y listas regionales",
         "lineItems": "Partidas de la oportunidad con cantidad, precio unitario y descuento; el importe se calcula a partir de las partidas",
         "multiCurrency": "Cada oportunidad se cotiza a partir de una lista de precios en su propia moneda",

@@ -54,6 +54,29 @@ describe("roadmap registry", () => {
   });
 });
 
+describe("products roadmap entry", () => {
+  const products = roadmap.find((entry) => entry.id === "products")!;
+
+  it("is live with only price books and line items still planned", () => {
+    expect(products.status).toBe("live");
+    expect(products.module).toBe("products");
+    expect(products.plannedCapabilityKeys).toEqual(["priceBooks", "lineItems"]);
+  });
+
+  it("allows plannedCapabilityKeys only on live entries, as a subset of capabilityKeys", () => {
+    for (const entry of roadmap.filter((e) => e.plannedCapabilityKeys)) {
+      expect(entry.status, entry.id).toBe("live");
+      for (const key of entry.plannedCapabilityKeys!) expect(entry.capabilityKeys, entry.id).toContain(key);
+    }
+  });
+
+  it("hides the sidebar item without products.view", () => {
+    const without = hrefs(filterNavigation(crmNavigation, (m) => m !== "products"));
+    expect(without).not.toContain("/products");
+    expect(hrefs(filterNavigation(crmNavigation, () => true))).toContain("/products");
+  });
+});
+
 describe("navigation", () => {
   it("has a nav label for every item", () => {
     const walk = (items = crmNavigation): string[] =>

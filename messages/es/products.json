@@ -1,0 +1,129 @@
+{
+  "title": "Productos",
+  "singular": "Producto",
+  "description": "Catálogo de solo lectura sincronizado desde el sitio web.",
+  "list": {
+    "searchPlaceholder": "Buscar por SKU o nombre",
+    "empty": "Aún no se ha sincronizado ningún producto.",
+    "emptyFiltered": "Ningún producto coincide con estos filtros.",
+    "count": "{count, plural, one {# producto} other {# productos}}",
+    "morePrices": "+{count}",
+    "noPrices": "Sin precios"
+  },
+  "filters": {
+    "category": "Categoría",
+    "subcategory": "Subcategoría",
+    "allCategories": "Todas las categorías",
+    "allSubcategories": "Todas las subcategorías",
+    "active": "Estado",
+    "activeOnly": "Activos",
+    "inactiveOnly": "Inactivos",
+    "all": "Todos"
+  },
+  "fields": {
+    "name": "Nombre",
+    "sku": "SKU",
+    "brand": "Marca",
+    "category": "Categoría",
+    "subcategory": "Subcategoría",
+    "saleMode": "Modo de venta",
+    "moq": "Cantidad mínima de pedido",
+    "stockStatus": "Estado del stock",
+    "stockQuantity": "Cantidad en stock",
+    "tags": "Etiquetas",
+    "image": "Imagen",
+    "prices": "Precios",
+    "enabledCountries": "Países habilitados",
+    "availability": "Disponibilidad",
+    "websiteUpdatedAt": "Actualizado en el sitio web",
+    "websiteDeletedAt": "Eliminado en el sitio web",
+    "missingSince": "Ausente en el sitio web desde",
+    "syncedAt": "Última sincronización",
+    "id": "ID del sitio web"
+  },
+  "saleMode": {
+    "stock": "En stock",
+    "quote": "Bajo cotización"
+  },
+  "status": {
+    "active": "Activo",
+    "inactive": "Inactivo",
+    "draft": "Borrador",
+    "published": "Publicado",
+    "archived": "Archivado",
+    "deletedOnSite": "Eliminado en el sitio",
+    "missingOnSite": "Ausente en el sitio",
+    "unknown": "Desconocido"
+  },
+  "detail": {
+    "back": "Volver a productos",
+    "overview": "Resumen",
+    "pricesTitle": "Precios por moneda",
+    "pricesEmpty": "No se publicaron precios para este producto.",
+    "marketsTitle": "Mercados",
+    "variantsTitle": "Variantes de color",
+    "descriptionTitle": "Descripción",
+    "syncTitle": "Información de sincronización",
+    "currency": "Moneda",
+    "amount": "Precio",
+    "unlimited": "Ilimitado",
+    "available": "Disponible",
+    "unavailable": "No disponible",
+    "idsNote": "Categoría, subcategoría y marca se muestran como IDs del sitio web."
+  },
+  "sync": {
+    "title": "Sincronización del catálogo",
+    "notConfigured": "La sincronización está desactivada hasta que se configure la conexión con el catálogo del sitio web.",
+    "reason": {
+      "missing_url": "La URL del catálogo no está definida.",
+      "invalid_url": "La URL del catálogo no es válida.",
+      "missing_secret": "El secreto compartido no está definido.",
+      "secret_too_short": "El secreto compartido es demasiado corto.",
+      "secret_reused": "El secreto compartido debe ser distinto del secreto de leads entrantes."
+    },
+    "lastSuccess": "Última sincronización correcta",
+    "lastRun": "Última ejecución",
+    "never": "Nunca",
+    "lastFullSweep": "Último barrido completo",
+    "sweepInProgress": "Hay un barrido completo en curso y continuará en la próxima ejecución.",
+    "running": "Se está ejecutando una sincronización.",
+    "rateLimitedUntil": "El sitio web pidió que esperemos. Próximo intento después de {time}.",
+    "counts": "{received} recibidos, {upserted} actualizados, {unchanged} sin cambios, {skipped} omitidos, {deactivated} dados de baja",
+    "mode": "Modo",
+    "modeIncremental": "Incremental",
+    "modeFull": "Barrido completo",
+    "syncNow": "Sincronizar ahora",
+    "syncing": "Sincronizando...",
+    "disabledHint": "Sincronizar ahora no está disponible hasta que se configure la conexión.",
+    "result": {
+      "ok": "Sincronización finalizada.",
+      "partial": "Sincronización en pausa tras una parte del catálogo. Ejecútela de nuevo para continuar.",
+      "skipped": "Se omitió la sincronización.",
+      "locked": "Ya hay otra sincronización en ejecución.",
+      "failed": "La sincronización falló.",
+      "rateLimited": "El sitio web está limitando las solicitudes. Inténtelo de nuevo más tarde.",
+      "notConfigured": "La sincronización no está configurada."
+    },
+    "error": {
+      "cursor_rejected": "El sitio web rechazó la posición guardada; se reiniciará.",
+      "unauthorized": "El sitio web rechazó la firma.",
+      "rate_limited": "El sitio web está limitando las solicitudes.",
+      "upstream_error": "El sitio web devolvió un error.",
+      "network": "No se pudo acceder al sitio web.",
+      "invalid_response": "La respuesta del sitio web no era válida.",
+      "lock_lost": "Se perdió el bloqueo de sincronización.",
+      "db_error": "Un error de base de datos detuvo la sincronización.",
+      "sweep_empty": "Un barrido completo no devolvió productos, por lo que no se dio de baja nada."
+    },
+    "status": {
+      "ok": "OK",
+      "partial": "Parcial",
+      "skipped": "Omitida",
+      "failed": "Fallida"
+    }
+  },
+  "comingNext": {
+    "title": "Próximamente",
+    "description": "Estas partes de productos están planificadas y aún no están disponibles."
+  }
+}

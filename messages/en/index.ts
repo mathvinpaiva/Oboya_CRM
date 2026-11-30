@@ -1,3 +1,4 @@
+import products from "./products.json";
 import notifications from "./notifications.json";
 import automation from "./automation.json";
 import home from "./home.json";
@@ -23,6 +24,7 @@ import shell from "./shell.json";
 import profile from "./profile.json";
 
 const messages = {
+  products,
   notifications,
   automation,
   home,
