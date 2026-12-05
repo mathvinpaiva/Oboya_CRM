@@ -231,11 +231,10 @@ function assertPolicy(profile: CasdoorProfile) {
   }
 }
 
-function assertCanLink(
+async function assertCanLink(
   profile: CasdoorProfile,
   userId: string,
-  existingBinding: { user_id: string } | null,
-  metadata: Record<string, unknown>
+  existingBinding: { user_id: string } | null
 ) {
   if (existingBinding && existingBinding.user_id !== userId) {
     throw new CasdoorLinkError(
@@ -243,7 +242,13 @@ function assertCanLink(
       "This Casdoor account is already linked to a different CRM user"
     );
   }
-  const linkedSub = typeof metadata.casdoor_sub === "string" ? metadata.casdoor_sub : "";
+  const { data: own, error } = await createServiceClient()
+    .from("crm_casdoor_sessions")
+    .select("sub")
+    .eq("user_id", userId)
+    .maybeSingle<{ sub: string }>();
+  if (error) throw new CasdoorLinkError("failed", `Casdoor link lookup failed: ${error.message}`);
+  const linkedSub = own?.sub ?? "";
   if (linkedSub && linkedSub !== profile.sub) {
     throw new CasdoorLinkError(
       "already_linked",
@@ -386,8 +391,15 @@ async function applyCasdoorIdentity(profile: CasdoorProfile, userId: string, aut
     ...((user.user.user_metadata ?? {}) as Record<string, unknown>),
     ...profileMetadata(profile, authAt),
   };
+  // Security-relevant link state lives in app_metadata (users can edit
+  // user_metadata); user_metadata keeps display copies only.
   const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
     user_metadata: metadata,
+    app_metadata: {
+      ...((user.user.app_metadata ?? {}) as Record<string, unknown>),
+      casdoor_sub: profile.sub,
+      casdoor_auth_at: authAt,
+    },
   });
   if (updateError) {
     throw new CasdoorLinkError("failed", `Supabase user update failed: ${updateError.message}`);
@@ -425,12 +437,7 @@ export async function provisionCasdoorSession(
     );
   }
   if (match) {
-    assertCanLink(
-      profile,
-      match.id,
-      binding,
-      (match.user_metadata ?? {}) as Record<string, unknown>
-    );
+    await assertCanLink(profile, match.id, binding);
   }
 
   let userId = match?.id ?? "";
@@ -638,11 +645,14 @@ export async function unlinkCasdoorAccount(userId: string): Promise<void> {
     throw new CasdoorLinkError("no_password", "Set a password before unlinking Casdoor");
   }
 
-  const metadata = { ...current };
-  for (const key of LINKED_METADATA_KEYS) delete metadata[key];
+  // GoTrue merges metadata key by key: removing a key needs an explicit null.
+  const metadata: Record<string, unknown> = {};
+  for (const key of LINKED_METADATA_KEYS) metadata[key] = null;
+  const appMetadata = { casdoor_sub: null, casdoor_auth_at: null };
 
   const { error: updateError } = await admin.auth.admin.updateUserById(userId, {
     user_metadata: metadata,
+    app_metadata: appMetadata,
   });
   if (updateError) {
     throw new CasdoorLinkError("failed", `Supabase user update failed: ${updateError.message}`);

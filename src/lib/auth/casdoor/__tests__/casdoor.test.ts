@@ -226,9 +226,9 @@ describe("Casdoor back-channel logout enforcement (session auth time)", () => {
     `h.${Buffer.from(JSON.stringify({ amr })).toString("base64url")}.s`;
   const user = {
     id: "user-1",
-    user_metadata: { casdoor_sub: "sub-1", casdoor_auth_at: 1_000 },
+    app_metadata: { casdoor_sub: "sub-1", casdoor_auth_at: 1_000 },
   } as unknown as Parameters<typeof isCasdoorSessionRevoked>[1];
-  function clientWith(method: string, ts: number) {
+  function clientWith(method: string, ts: number, extra: unknown[] = [], noAmr = false) {
     const maybeSingle = vi
       .fn()
       .mockResolvedValue({ data: { logout_at: "2023-11-15T00:00:00.000Z" }, error: null });
@@ -236,7 +236,7 @@ describe("Casdoor back-channel logout enforcement (session auth time)", () => {
       select: () => ({ eq: () => ({ maybeSingle }) }),
     });
     const getSession = async () => ({
-      data: { session: { access_token: jwt([{ method, timestamp: ts }]) } },
+      data: { session: { access_token: noAmr ? "x" : jwt([{ method, timestamp: ts }, ...extra]) } },
     });
     return { from, auth: { getSession } } as unknown as Parameters<typeof isCasdoorSessionRevoked>[0];
   }
@@ -251,6 +251,24 @@ describe("Casdoor back-channel logout enforcement (session auth time)", () => {
   it("revokes a Casdoor (otp) session created before the logout", async () => {
     expect(await isCasdoorSessionRevoked(clientWith("otp", logoutSec - 10), user)).toBe(true);
   });
+  it("does not revoke password+totp after the logout", async () => {
+    const totp = [{ method: "totp", timestamp: logoutSec + 50 }];
+    expect(await isCasdoorSessionRevoked(clientWith("password", logoutSec + 10, totp), user)).toBe(false);
+    expect(await isCasdoorSessionRevoked(clientWith("password", logoutSec - 10, totp), user)).toBe(false);
+  });
+  it("still revokes an otp session when a later totp is verified", async () => {
+    const totp = [{ method: "totp", timestamp: logoutSec + 50 }];
+    expect(await isCasdoorSessionRevoked(clientWith("otp", logoutSec - 10, totp), user)).toBe(true);
+  });
+  it("fails toward revoked without amr and without a stored auth time", async () => {
+    const noTime = { ...user, app_metadata: {} } as typeof user;
+    expect(await isCasdoorSessionRevoked(clientWith("otp", 0, [], true), noTime)).toBe(true);
+  });
+  it("falls back to app_metadata casdoor_auth_at without amr", async () => {
+    expect(await isCasdoorSessionRevoked(clientWith("otp", 0, [], true), user)).toBe(true);
+    const later = { ...user, app_metadata: { casdoor_auth_at: (logoutSec + 10) * 1000 } } as typeof user;
+    expect(await isCasdoorSessionRevoked(clientWith("otp", 0, [], true), later)).toBe(false);
+  });
   it("keeps a Casdoor session created after the logout", async () => {
     expect(await isCasdoorSessionRevoked(clientWith("otp", logoutSec + 10), user)).toBe(false);
   });
@@ -259,7 +277,7 @@ describe("Casdoor back-channel logout enforcement (session auth time)", () => {
 describe("Casdoor back-channel logout enforcement", () => {
   const user = {
     id: "user-1",
-    user_metadata: { casdoor_sub: "sub-1", casdoor_auth_at: 1_700_000_000_000 },
+    app_metadata: { casdoor_sub: "sub-1", casdoor_auth_at: 1_700_000_000_000 },
   } as unknown as Parameters<typeof isCasdoorSessionRevoked>[1];
 
   function clientWith(logoutAt: string | null) {
@@ -281,11 +299,12 @@ describe("Casdoor back-channel logout enforcement", () => {
     expect(await isCasdoorSessionRevoked(client, user)).toBe(false);
   });
 
-  it("ignores users without a Casdoor link", async () => {
-    const { client, from } = clientWith("2026-01-01T00:00:00.000Z");
-    expect(
-      await isCasdoorSessionRevoked(client, { ...user, user_metadata: {} } as typeof user)
-    ).toBe(false);
-    expect(from).not.toHaveBeenCalled();
+  it("ignores users without a link row, whatever their metadata says", async () => {
+    const maybeSingle = vi.fn().mockResolvedValue({ data: null, error: null });
+    const eq = vi.fn().mockReturnValue({ maybeSingle });
+    const from = vi.fn().mockReturnValue({ select: () => ({ eq }) });
+    const client = { from } as unknown as Parameters<typeof isCasdoorSessionRevoked>[0];
+    expect(await isCasdoorSessionRevoked(client, user)).toBe(false);
+    expect(eq).toHaveBeenCalledWith("user_id", "user-1");
   });
 });
