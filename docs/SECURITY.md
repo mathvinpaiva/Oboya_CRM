@@ -49,6 +49,13 @@ Apply this checklist at deploy time. The CRM holds customer and lead personal da
 - The route uses the service role only from `src/lib/crm/server/admin-only/industry-news-cron.ts`. The hardened RPCs accept the service role **only** for the global config row; ordinary users cannot reach them even by direct REST calls because RLS and `crm_is_admin()` still apply to user sessions.
 - `CRON_SECRET` is server-only: generate it with `openssl rand -hex 32`, set it in Vercel as a sensitive env var, never prefix it `NEXT_PUBLIC_`, and rotate it if it may have leaked.
 
+## 4b2. XBB customer import (`/api/crm/import/xbb/{context,batch}`)
+
+- Module `setup_import` (`create`): super_admin only by default, grantable in Setup > Access. Both routes also require `visibilityScope === "all"` (403 `scope_all_required`), because dedupe needs the importer to see every account.
+- Parsing happens in the browser; the server receives standardized rows, validates them with zod (25 rows, 1 MB body cap, rate limit 120 per 5 minutes) and re-checks owners (active `crm_users`) and the company.
+- `crm_import_accounts_batch` is `security invoker` (RLS, guard, meta and audit triggers apply), pins `search_path`, re-checks `setup_import.create` (42501) and is granted to `authenticated` only. Merges are fill-empty only (`crm_import_fill`); `name`, `type`, `owner_id`, `parent_account_id`, `segment`, `industry` and `tax_id` are never written on an existing account. Row errors return stable codes, never `sqlerrm`.
+- No service role. A partial unique index on live `crm_accounts.external_ref` makes retries and concurrent imports idempotent.
+
 ## 4c. Products catalog sync (`GET /api/crm/products/cron`, `POST /api/crm/products/sync`)
 
 - The cron route (daily, `0 1 * * *`) requires `Authorization: Bearer <CRON_SECRET>` like the other crons (503 without the secret, 401 on a bad header). "Sync now" requires `products.edit` (super admin by default), is rate limited to 3 runs per 5 minutes per user and validates its body with zod.

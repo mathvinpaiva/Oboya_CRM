@@ -1,3 +1,4 @@
+import dataImport from "./dataImport.json";
 import products from "./products.json";
 import notifications from "./notifications.json";
 import automation from "./automation.json";
@@ -24,6 +25,7 @@ import profile from "./profile.json";
 import auth from "./auth.json";
 
 const messages = {
+  dataImport,
   products,
   notifications,
   automation,

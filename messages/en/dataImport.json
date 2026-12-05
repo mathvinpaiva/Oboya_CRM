@@ -1,0 +1,149 @@
+{
+  "title": "Data import",
+  "description": "Import customers from XBB (销帮帮) Excel exports into Accounts and Contacts.",
+  "steps": {
+    "select": "Select files",
+    "review": "Review",
+    "import": "Import",
+    "result": "Result"
+  },
+  "select": {
+    "label": "XBB Excel files",
+    "hint": "Choose one or two .xlsx exports (My customers, Public pool, or both). Files are read in your browser; only standardized batches are sent to the server.",
+    "dropzone": "Drop .xlsx files here",
+    "chooseFiles": "Choose files",
+    "maxFiles": "Select at most {max} files.",
+    "tooLarge": "{name} is larger than {size} MB.",
+    "notXlsx": "{name} is not an .xlsx file.",
+    "parsing": "Reading files…",
+    "parseFailed": "{name} could not be read.",
+    "loadingContext": "Loading existing accounts and users…",
+    "clear": "Clear selection",
+    "continue": "Review import"
+  },
+  "files": {
+    "format": "Format",
+    "formatMine": "My customers (我的客户)",
+    "formatPool": "Public pool (公海池)",
+    "rows": "Data rows",
+    "customers": "Customers",
+    "continuationRows": "Continuation rows",
+    "emptyRowsSkipped": "Empty rows skipped",
+    "remove": "Remove {name}"
+  },
+  "counts": {
+    "customers": "Customers",
+    "new": "New",
+    "merge": "Merge into existing",
+    "inFileMerged": "Merged in files",
+    "contacts": "Contacts",
+    "errors": "Errors",
+    "warnings": "Warnings"
+  },
+  "company": {
+    "label": "Company",
+    "hint": "New and merged accounts are linked to this group company when they have no link yet."
+  },
+  "owners": {
+    "title": "Owner mapping",
+    "description": "Map each XBB owner to a CRM user. Unmatched names default to you. Merges into existing accounts never change the owner.",
+    "customers": "Customers",
+    "crmUser": "CRM user",
+    "autoMatched": "Matched",
+    "unmatched": "Not matched",
+    "defaultMe": "{name} (you)",
+    "blankName": "(no owner)"
+  },
+  "preview": {
+    "title": "Preview",
+    "filterAll": "All",
+    "filterNew": "New",
+    "filterMerge": "Merge",
+    "filterMerged": "Merged in files",
+    "filterErrors": "Errors",
+    "colName": "Customer",
+    "colCountry": "Country",
+    "colOwner": "XBB owner",
+    "colMatch": "Match",
+    "colAction": "Action",
+    "colContacts": "Contacts",
+    "colFill": "Fields to fill",
+    "colSources": "Sources",
+    "empty": "No rows in this view.",
+    "alsoKnownAs": "Also known as: {names}",
+    "pageOf": "Page {page} of {pages}",
+    "previous": "Previous",
+    "next": "Next",
+    "noMatch": "New",
+    "matchBy": {
+      "externalRef": "Same import reference",
+      "name": "Same name",
+      "email": "Same email",
+      "phone": "Same phone",
+      "domain": "Same website"
+    },
+    "action": {
+      "create": "Create",
+      "merge": "Fill empty fields",
+      "skip": "Skip"
+    }
+  },
+  "warnings": {
+    "title": "Warnings",
+    "continuationWithoutCustomer": "{count, plural, one {# continuation row had} other {# continuation rows had}} no customer above.",
+    "invalidEmail": "{count, plural, one {# invalid email was} other {# invalid emails were}} moved to the description.",
+    "nonPhoneValue": "{count, plural, one {# phone cell does not look like a phone number and was} other {# phone cells do not look like phone numbers and were}} moved to the description.",
+    "invalidWebsite": "{count, plural, one {# invalid website was} other {# invalid websites were}} ignored.",
+    "urlInAddress": "{count, plural, one {# address contained a website that was} other {# addresses contained a website that was}} moved to the website field.",
+    "unknownCountry": "{count, plural, one {# country was not recognized and was} other {# countries were not recognized and were}} moved to the description.",
+    "contactWithoutName": "{count, plural, one {# contact without a name was} other {# contacts without a name were}} skipped.",
+    "sharedIdentifier": "{count, plural, one {# phone or email is} other {# phones or emails are}} shared by many customers and not used for merging.",
+    "ambiguousMatch": "{count, plural, one {# customer matches} other {# customers match}} more than one existing account; check the match column.",
+    "existingTruncated": "Only part of the existing accounts was loaded, so duplicate detection is incomplete.",
+    "descriptionTruncated": "{count, plural, one {# description was} other {# descriptions were}} truncated."
+  },
+  "errors": {
+    "sheetNotFound": "The import sheet was not found.",
+    "headerNotFound": "The customer header row was not found.",
+    "unsupportedFormat": "This file is not a supported XBB customer export.",
+    "fileTooLarge": "This file has too many rows or columns.",
+    "missingName": "The customer name is missing.",
+    "contextFailed": "Could not load existing accounts and users.",
+    "forbidden": "You are not allowed to import data.",
+    "scope_all_required": "Importing requires access to all records.",
+    "rate_limited": "Too many import requests. Try again in a moment.",
+    "invalid_owner": "The selected owner is not an active user.",
+    "match_not_found": "The matched account is no longer available.",
+    "invalid_entity": "The selected company is not available.",
+    "constraint": "The data was rejected by a database rule.",
+    "duplicate": "A duplicate record already exists.",
+    "failed": "The row could not be imported.",
+    "network": "Network error. The batch could not be sent.",
+    "cancelled": "The import was cancelled.",
+    "authFailed": "Your session expired or you lost import permission; the remaining batches were not sent. Sign in again and re-run — rows already imported will not be duplicated.",
+    "rowTooLarge": "This customer has too much data to import in one request."
+  },
+  "run": {
+    "start": "Start import",
+    "confirmTitle": "Start the import?",
+    "confirmBody": "{rows} customers will be created or filled in batches. Existing values are never overwritten. This cannot be undone automatically.",
+    "importing": "Importing…",
+    "progress": "Batch {done} of {total} · {rows} of {rowsTotal} customers",
+    "cancel": "Cancel",
+    "retrying": "Retrying…",
+    "back": "Back"
+  },
+  "result": {
+    "title": "Import finished",
+    "cancelledTitle": "Import cancelled",
+    "created": "Created",
+    "updated": "Updated",
+    "unchanged": "Unchanged",
+    "skipped": "Skipped",
+    "errors": "Errors",
+    "contactsCreated": "Contacts created",
+    "downloadCsv": "Download report (CSV)",
+    "startOver": "Start over",
+    "viewAccounts": "View accounts"
+  }
+}

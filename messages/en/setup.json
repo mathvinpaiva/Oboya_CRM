@@ -81,7 +81,8 @@
     "setup_lead_assignment": "Setup: Lead assignment",
     "audit_logs": "Audit log",
     "automation": "Automation",
-    "products": "Products (Edit = Sync now)"
+    "products": "Products (Edit = Sync now)",
+    "setup_import": "Setup: Data import (Create = may import; needs All-records visibility)"
   },
   "landing": {
     "title": "Setup",
@@ -96,6 +97,7 @@
       "pipelineStages": "Opportunity stages",
       "picklists": "Sources, segments, reasons and tags",
       "leadAssignment": "Who receives inbound leads",
+      "dataImport": "Import customers from XBB Excel exports",
       "auditLog": "Every change to CRM records"
     }
   },

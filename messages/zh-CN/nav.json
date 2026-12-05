@@ -25,7 +25,6 @@
   "approvals": "审批",
   "ai-assistant": "AI 助手",
   "integrations": "集成",
-  "data-import": "数据导入",
   "duplicates": "重复数据管理",
   "setup": "设置",
   "users": "用户",
@@ -35,5 +34,6 @@
   "pipelineStages": "销售管道阶段",
   "picklists": "选项列表",
   "leadAssignment": "线索分配",
-  "auditLog": "审计日志"
+  "auditLog": "审计日志",
+  "dataImport": "数据导入"
 }

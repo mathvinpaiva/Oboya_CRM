@@ -211,21 +211,6 @@
       },
       "dependencies": {}
     },
-    "data-import": {
-      "title": "Data Import",
-      "summary": "A spreadsheet import wizard with mapping, preview and dedupe.",
-      "description": "The import wizard loads leads, accounts and contacts from CSV or Excel files. Users map spreadsheet columns to CRM fields and preview the rows with validation errors highlighted. Duplicates are checked against existing records, and each row is either created, updated or skipped. Every import keeps a log with downloadable error rows.",
-      "capabilities": {
-        "wizard": "Step-by-step import of CSV and Excel files",
-        "mapping": "Column-to-field mapping with saved mapping templates",
-        "preview": "Validation preview of every row before anything is written",
-        "dedupe": "Create, update or skip for rows that match existing records",
-        "importLog": "Import history with counts and a file of rejected rows"
-      },
-      "dependencies": {
-        "duplicates": "Imports use the same matching rules as duplicate management."
-      }
-    },
     "duplicates": {
       "title": "Duplicate Management",
       "summary": "Matching rules, duplicate alerts and side-by-side merge.",

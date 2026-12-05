@@ -81,7 +81,8 @@
     "setup_lead_assignment": "Configuração: Atribuição de leads",
     "audit_logs": "Log de auditoria",
     "automation": "Automação",
-    "products": "Produtos (Editar = Sincronizar agora)"
+    "products": "Produtos (Editar = Sincronizar agora)",
+    "setup_import": "Configuração: Importação de dados (Criar = pode importar; exige visibilidade de Todos os registros)"
   },
   "landing": {
     "title": "Configuração",
@@ -96,7 +97,8 @@
       "pipelineStages": "Etapas das oportunidades",
       "picklists": "Origens, segmentos, motivos e tags",
       "leadAssignment": "Quem recebe os leads de entrada",
-      "auditLog": "Todas as alterações nos registros do CRM"
+      "auditLog": "Todas as alterações nos registros do CRM",
+      "dataImport": "Importar clientes de exportações Excel do XBB"
     }
   },
   "access": {

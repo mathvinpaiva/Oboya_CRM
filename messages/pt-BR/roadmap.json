@@ -211,21 +211,6 @@
       },
       "dependencies": {}
     },
-    "data-import": {
-      "title": "Importação de dados",
-      "summary": "Um assistente de importação de planilhas com mapeamento, pré-visualização e deduplicação.",
-      "description": "O assistente de importação carrega leads, contas e contatos a partir de arquivos CSV ou Excel. Os usuários mapeiam as colunas da planilha para os campos do CRM e pré-visualizam as linhas, com os erros de validação destacados. Os duplicados são verificados em relação aos registros existentes, e cada linha é criada, atualizada ou ignorada. Cada importação mantém um log com as linhas com erro disponíveis para download.",
-      "capabilities": {
-        "wizard": "Importação passo a passo de arquivos CSV e Excel",
-        "mapping": "Mapeamento de colunas para campos, com modelos de mapeamento salvos",
-        "preview": "Pré-visualização com validação de cada linha antes de qualquer gravação",
-        "dedupe": "Criar, atualizar ou ignorar linhas que correspondem a registros existentes",
-        "importLog": "Histórico de importações com contagens e um arquivo das linhas rejeitadas"
-      },
-      "dependencies": {
-        "duplicates": "As importações usam as mesmas regras de correspondência da gestão de duplicados."
-      }
-    },
     "duplicates": {
       "title": "Gestão de duplicados",
       "summary": "Regras de correspondência, alertas de duplicidade e mesclagem lado a lado.",

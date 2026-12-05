@@ -25,7 +25,6 @@
   "approvals": "Aprobaciones",
   "ai-assistant": "Asistente de IA",
   "integrations": "Integraciones",
-  "data-import": "Importación de datos",
   "duplicates": "Gestión de duplicados",
   "setup": "Configuración",
   "users": "Usuarios",
@@ -35,5 +34,6 @@
   "pipelineStages": "Etapas del pipeline",
   "picklists": "Listas de selección",
   "leadAssignment": "Asignación de leads",
-  "auditLog": "Registro de auditoría"
+  "auditLog": "Registro de auditoría",
+  "dataImport": "Importación de datos"
 }

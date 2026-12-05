@@ -4,7 +4,6 @@ import {
   Bot,
   ChartColumn,
   Copy,
-  FileSpreadsheet,
   FileText,
   LifeBuoy,
   Mail,
@@ -179,15 +178,6 @@ export const roadmap: RoadmapModule[] = [
     status: "planned",
     capabilityKeys: ["websiteForms", "erp", "whatsapp", "calendar", "health"],
     dependencyKeys: [],
-  },
-  {
-    id: "data-import",
-    group: "platform",
-    icon: FileSpreadsheet,
-    href: "/data-import",
-    status: "planned",
-    capabilityKeys: ["wizard", "mapping", "preview", "dedupe", "importLog"],
-    dependencyKeys: ["duplicates"],
   },
   {
     id: "duplicates",

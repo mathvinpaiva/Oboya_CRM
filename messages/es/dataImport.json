@@ -1,0 +1,149 @@
+{
+  "title": "Importación de datos",
+  "description": "Importe clientes desde exportaciones Excel de XBB (销帮帮) a Cuentas y Contactos.",
+  "steps": {
+    "select": "Seleccionar archivos",
+    "review": "Revisar",
+    "import": "Importar",
+    "result": "Resultado"
+  },
+  "select": {
+    "label": "Archivos Excel de XBB",
+    "hint": "Elija uno o dos archivos .xlsx (Mis clientes, Pool público o ambos). Los archivos se leen en su navegador; solo se envían al servidor lotes estandarizados.",
+    "dropzone": "Suelte los archivos .xlsx aquí",
+    "chooseFiles": "Elegir archivos",
+    "maxFiles": "Seleccione como máximo {max} archivos.",
+    "tooLarge": "{name} supera los {size} MB.",
+    "notXlsx": "{name} no es un archivo .xlsx.",
+    "parsing": "Leyendo archivos…",
+    "parseFailed": "No se pudo leer {name}.",
+    "loadingContext": "Cargando cuentas y usuarios existentes…",
+    "clear": "Borrar selección",
+    "continue": "Revisar importación"
+  },
+  "files": {
+    "format": "Formato",
+    "formatMine": "Mis clientes (我的客户)",
+    "formatPool": "Pool público (公海池)",
+    "rows": "Filas de datos",
+    "customers": "Clientes",
+    "continuationRows": "Filas de continuación",
+    "emptyRowsSkipped": "Filas vacías omitidas",
+    "remove": "Quitar {name}"
+  },
+  "counts": {
+    "customers": "Clientes",
+    "new": "Nuevos",
+    "merge": "Combinar con existentes",
+    "inFileMerged": "Combinados en los archivos",
+    "contacts": "Contactos",
+    "errors": "Errores",
+    "warnings": "Advertencias"
+  },
+  "company": {
+    "label": "Empresa",
+    "hint": "Las cuentas nuevas y combinadas se vinculan a esta empresa del grupo cuando aún no tienen vínculo."
+  },
+  "owners": {
+    "title": "Asignación de propietarios",
+    "description": "Asocie cada propietario de XBB con un usuario del CRM. Los nombres sin coincidencia quedan a su nombre. Las combinaciones con cuentas existentes nunca cambian el propietario.",
+    "customers": "Clientes",
+    "crmUser": "Usuario del CRM",
+    "autoMatched": "Coincide",
+    "unmatched": "Sin coincidencia",
+    "defaultMe": "{name} (usted)",
+    "blankName": "(sin propietario)"
+  },
+  "preview": {
+    "title": "Vista previa",
+    "filterAll": "Todos",
+    "filterNew": "Nuevos",
+    "filterMerge": "Combinar",
+    "filterMerged": "Combinados en los archivos",
+    "filterErrors": "Errores",
+    "colName": "Cliente",
+    "colCountry": "País",
+    "colOwner": "Propietario en XBB",
+    "colMatch": "Coincidencia",
+    "colAction": "Acción",
+    "colContacts": "Contactos",
+    "colFill": "Campos a completar",
+    "colSources": "Orígenes",
+    "empty": "No hay filas en esta vista.",
+    "alsoKnownAs": "También conocido como: {names}",
+    "pageOf": "Página {page} de {pages}",
+    "previous": "Anterior",
+    "next": "Siguiente",
+    "noMatch": "Nuevo",
+    "matchBy": {
+      "externalRef": "Misma referencia de importación",
+      "name": "Mismo nombre",
+      "email": "Mismo correo",
+      "phone": "Mismo teléfono",
+      "domain": "Mismo sitio web"
+    },
+    "action": {
+      "create": "Crear",
+      "merge": "Completar campos vacíos",
+      "skip": "Omitir"
+    }
+  },
+  "warnings": {
+    "title": "Advertencias",
+    "continuationWithoutCustomer": "{count, plural, one {# fila de continuación no tenía} other {# filas de continuación no tenían}} un cliente encima.",
+    "invalidEmail": "{count, plural, one {# correo no válido se movió} other {# correos no válidos se movieron}} a la descripción.",
+    "nonPhoneValue": "{count, plural, one {# celda de teléfono no parece un número de teléfono y se movió} other {# celdas de teléfono no parecen números de teléfono y se movieron}} a la descripción.",
+    "invalidWebsite": "{count, plural, one {# sitio web no válido se ignoró} other {# sitios web no válidos se ignoraron}}.",
+    "urlInAddress": "{count, plural, one {# dirección contenía un sitio web que se movió} other {# direcciones contenían un sitio web que se movió}} al campo de sitio web.",
+    "unknownCountry": "{count, plural, one {# país no se reconoció y se movió} other {# países no se reconocieron y se movieron}} a la descripción.",
+    "contactWithoutName": "{count, plural, one {# contacto sin nombre se omitió} other {# contactos sin nombre se omitieron}}.",
+    "sharedIdentifier": "{count, plural, one {# teléfono o correo es compartido} other {# teléfonos o correos son compartidos}} por muchos clientes y no se {count, plural, one {usa} other {usan}} para combinar.",
+    "ambiguousMatch": "{count, plural, one {# cliente coincide} other {# clientes coinciden}} con más de una cuenta existente; revise la columna de coincidencia.",
+    "existingTruncated": "Solo se cargó parte de las cuentas existentes, por lo que la detección de duplicados está incompleta.",
+    "descriptionTruncated": "{count, plural, one {# descripción se truncó} other {# descripciones se truncaron}}."
+  },
+  "errors": {
+    "sheetNotFound": "No se encontró la hoja de importación.",
+    "headerNotFound": "No se encontró la fila de encabezado de clientes.",
+    "unsupportedFormat": "Este archivo no es una exportación de clientes de XBB compatible.",
+    "fileTooLarge": "Este archivo tiene demasiadas filas o columnas.",
+    "missingName": "Falta el nombre del cliente.",
+    "contextFailed": "No se pudieron cargar las cuentas y usuarios existentes.",
+    "forbidden": "No tiene permiso para importar datos.",
+    "scope_all_required": "La importación requiere acceso a todos los registros.",
+    "rate_limited": "Demasiadas solicitudes de importación. Inténtelo de nuevo en un momento.",
+    "invalid_owner": "El propietario seleccionado no es un usuario activo.",
+    "match_not_found": "La cuenta coincidente ya no está disponible.",
+    "invalid_entity": "La empresa seleccionada no está disponible.",
+    "constraint": "Una regla de la base de datos rechazó los datos.",
+    "duplicate": "Ya existe un registro duplicado.",
+    "failed": "No se pudo importar la fila.",
+    "network": "Error de red. No se pudo enviar el lote.",
+    "cancelled": "La importación se canceló.",
+    "authFailed": "Su sesión expiró o perdió el permiso de importación; los lotes restantes no se enviaron. Inicie sesión de nuevo y vuelva a ejecutar: las filas ya importadas no se duplicarán.",
+    "rowTooLarge": "Este cliente tiene demasiados datos para importarlos en una sola solicitud."
+  },
+  "run": {
+    "start": "Iniciar importación",
+    "confirmTitle": "¿Iniciar la importación?",
+    "confirmBody": "Se crearán o completarán {rows} clientes por lotes. Los valores existentes nunca se sobrescriben. Esto no se puede deshacer automáticamente.",
+    "importing": "Importando…",
+    "progress": "Lote {done} de {total} · {rows} de {rowsTotal} clientes",
+    "cancel": "Cancelar",
+    "retrying": "Reintentando…",
+    "back": "Volver"
+  },
+  "result": {
+    "title": "Importación finalizada",
+    "cancelledTitle": "Importación cancelada",
+    "created": "Creados",
+    "updated": "Actualizados",
+    "unchanged": "Sin cambios",
+    "skipped": "Omitidos",
+    "errors": "Errores",
+    "contactsCreated": "Contactos creados",
+    "downloadCsv": "Descargar informe (CSV)",
+    "startOver": "Empezar de nuevo",
+    "viewAccounts": "Ver cuentas"
+  }
+}

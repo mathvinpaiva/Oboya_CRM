@@ -15,8 +15,8 @@ import type { CrmModule } from "@/lib/crm/types";
 const hrefs = (items = crmNavigation) => flattenNavigation(items).map((item) => item.href);
 
 describe("roadmap registry", () => {
-  it("has the 15 roadmap modules with full copy", () => {
-    expect(roadmap).toHaveLength(15);
+  it("has the 14 roadmap modules with full copy", () => {
+    expect(roadmap).toHaveLength(14);
     const modules = roadmapMessages.modules as Record<
       string,
       { title: string; description: string; capabilities: Record<string, string>; dependencies: Record<string, string> }
@@ -78,6 +78,11 @@ describe("products roadmap entry", () => {
 });
 
 describe("navigation", () => {
+  it("shows Setup > Data import only with setup_import", () => {
+    expect(hrefs(filterNavigation(crmNavigation, () => true))).toContain("/setup/import");
+    expect(hrefs(filterNavigation(crmNavigation, (m) => m !== "setup_import"))).not.toContain("/setup/import");
+  });
+
   it("has a nav label for every item", () => {
     const walk = (items = crmNavigation): string[] =>
       items.flatMap((i) => [i.labelKey, ...walk(i.children ?? [])]);

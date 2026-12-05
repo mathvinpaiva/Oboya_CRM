@@ -20,6 +20,7 @@ export const CRM_MODULES = [
   "setup_pipeline",
   "setup_picklists",
   "setup_lead_assignment",
+  "setup_import",
   "audit_logs",
 ] as const;
 export type CrmModule = (typeof CRM_MODULES)[number];

@@ -1,0 +1,149 @@
+{
+  "title": "数据导入",
+  "description": "将销帮帮 (XBB) 的 Excel 导出客户导入到客户账户和联系人。",
+  "steps": {
+    "select": "选择文件",
+    "review": "核对",
+    "import": "导入",
+    "result": "结果"
+  },
+  "select": {
+    "label": "销帮帮 Excel 文件",
+    "hint": "选择一个或两个 .xlsx 导出文件（我的客户、公海池或两者）。文件在浏览器中读取，仅将标准化批次发送到服务器。",
+    "dropzone": "将 .xlsx 文件拖放到此处",
+    "chooseFiles": "选择文件",
+    "maxFiles": "最多选择 {max} 个文件。",
+    "tooLarge": "{name} 超过 {size} MB。",
+    "notXlsx": "{name} 不是 .xlsx 文件。",
+    "parsing": "正在读取文件…",
+    "parseFailed": "无法读取 {name}。",
+    "loadingContext": "正在加载现有账户和用户…",
+    "clear": "清除选择",
+    "continue": "核对导入"
+  },
+  "files": {
+    "format": "格式",
+    "formatMine": "我的客户",
+    "formatPool": "公海池",
+    "rows": "数据行",
+    "customers": "客户",
+    "continuationRows": "续行",
+    "emptyRowsSkipped": "已跳过的空行",
+    "remove": "移除 {name}"
+  },
+  "counts": {
+    "customers": "客户",
+    "new": "新建",
+    "merge": "合并到现有",
+    "inFileMerged": "文件内已合并",
+    "contacts": "联系人",
+    "errors": "错误",
+    "warnings": "警告"
+  },
+  "company": {
+    "label": "公司",
+    "hint": "新建和合并的账户在尚未关联时，将关联到此集团公司。"
+  },
+  "owners": {
+    "title": "负责人映射",
+    "description": "将每位销帮帮负责人映射到一名 CRM 用户。未匹配的姓名默认归您。合并到现有账户不会更改负责人。",
+    "customers": "客户",
+    "crmUser": "CRM 用户",
+    "autoMatched": "已匹配",
+    "unmatched": "未匹配",
+    "defaultMe": "{name}（您）",
+    "blankName": "（无负责人）"
+  },
+  "preview": {
+    "title": "预览",
+    "filterAll": "全部",
+    "filterNew": "新建",
+    "filterMerge": "合并",
+    "filterMerged": "文件内已合并",
+    "filterErrors": "错误",
+    "colName": "客户",
+    "colCountry": "国家/地区",
+    "colOwner": "销帮帮负责人",
+    "colMatch": "匹配",
+    "colAction": "操作",
+    "colContacts": "联系人",
+    "colFill": "待填充字段",
+    "colSources": "来源",
+    "empty": "此视图中没有行。",
+    "alsoKnownAs": "又名：{names}",
+    "pageOf": "第 {page} 页，共 {pages} 页",
+    "previous": "上一页",
+    "next": "下一页",
+    "noMatch": "新建",
+    "matchBy": {
+      "externalRef": "相同的导入引用",
+      "name": "相同名称",
+      "email": "相同邮箱",
+      "phone": "相同电话",
+      "domain": "相同网站"
+    },
+    "action": {
+      "create": "创建",
+      "merge": "填充空字段",
+      "skip": "跳过"
+    }
+  },
+  "warnings": {
+    "title": "警告",
+    "continuationWithoutCustomer": "{count, plural, other {# 个续行上方没有客户。}}",
+    "invalidEmail": "{count, plural, other {# 个无效邮箱已移至描述。}}",
+    "nonPhoneValue": "{count, plural, other {# 个电话单元格不像电话号码，已移至描述。}}",
+    "invalidWebsite": "{count, plural, other {# 个无效网站已被忽略。}}",
+    "urlInAddress": "{count, plural, other {# 个地址包含网站，已移至网站字段。}}",
+    "unknownCountry": "{count, plural, other {# 个国家/地区无法识别，已移至描述。}}",
+    "contactWithoutName": "{count, plural, other {# 个无姓名的联系人已跳过。}}",
+    "sharedIdentifier": "{count, plural, other {# 个电话或邮箱被多个客户共用，未用于合并。}}",
+    "ambiguousMatch": "{count, plural, other {# 个客户匹配多个现有账户；请检查匹配列。}}",
+    "existingTruncated": "仅加载了部分现有账户，因此重复检测不完整。",
+    "descriptionTruncated": "{count, plural, other {# 条描述已被截断。}}"
+  },
+  "errors": {
+    "sheetNotFound": "未找到导入工作表。",
+    "headerNotFound": "未找到客户表头行。",
+    "unsupportedFormat": "此文件不是受支持的销帮帮客户导出文件。",
+    "fileTooLarge": "此文件的行数或列数过多。",
+    "missingName": "缺少客户名称。",
+    "contextFailed": "无法加载现有账户和用户。",
+    "forbidden": "您无权导入数据。",
+    "scope_all_required": "导入需要访问全部记录的权限。",
+    "rate_limited": "导入请求过多，请稍后再试。",
+    "invalid_owner": "所选负责人不是活跃用户。",
+    "match_not_found": "匹配的账户已不可用。",
+    "invalid_entity": "所选公司不可用。",
+    "constraint": "数据被数据库规则拒绝。",
+    "duplicate": "已存在重复记录。",
+    "failed": "无法导入该行。",
+    "network": "网络错误，无法发送该批次。",
+    "cancelled": "导入已取消。",
+    "authFailed": "您的会话已过期或已失去导入权限;其余批次未发送。请重新登录后再次运行,已导入的行不会重复。",
+    "rowTooLarge": "该客户的数据过多,无法在一次请求中导入。"
+  },
+  "run": {
+    "start": "开始导入",
+    "confirmTitle": "开始导入？",
+    "confirmBody": "将分批创建或填充 {rows} 个客户。现有值不会被覆盖。此操作无法自动撤销。",
+    "importing": "正在导入…",
+    "progress": "第 {done} 批，共 {total} 批 · {rows} / {rowsTotal} 个客户",
+    "cancel": "取消",
+    "retrying": "正在重试…",
+    "back": "返回"
+  },
+  "result": {
+    "title": "导入完成",
+    "cancelledTitle": "导入已取消",
+    "created": "已创建",
+    "updated": "已更新",
+    "unchanged": "未变化",
+    "skipped": "已跳过",
+    "errors": "错误",
+    "contactsCreated": "已创建联系人",
+    "downloadCsv": "下载报告 (CSV)",
+    "startOver": "重新开始",
+    "viewAccounts": "查看账户"
+  }
+}

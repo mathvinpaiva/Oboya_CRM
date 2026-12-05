@@ -211,21 +211,6 @@
       },
       "dependencies": {}
     },
-    "data-import": {
-      "title": "Importación de datos",
-      "summary": "Un asistente de importación de hojas de cálculo con asignación de columnas, vista previa y deduplicación.",
-      "description": "El asistente de importación carga leads, cuentas y contactos desde archivos CSV o Excel. Los usuarios asignan las columnas de la hoja a los campos del CRM y revisan una vista previa de las filas con los errores de validación resaltados. Los duplicados se comprueban frente a los registros existentes, y cada fila se crea, se actualiza o se omite. Cada importación guarda un registro con las filas con errores para descargar.",
-      "capabilities": {
-        "wizard": "Importación paso a paso de archivos CSV y Excel",
-        "mapping": "Asignación de columnas a campos con plantillas de asignación guardadas",
-        "preview": "Vista previa con validación de cada fila antes de escribir nada",
-        "dedupe": "Crear, actualizar u omitir las filas que coinciden con registros existentes",
-        "importLog": "Historial de importaciones con recuentos y un archivo de filas rechazadas"
-      },
-      "dependencies": {
-        "duplicates": "Las importaciones usan las mismas reglas de coincidencia que la gestión de duplicados."
-      }
-    },
     "duplicates": {
       "title": "Gestión de duplicados",
       "summary": "Reglas de coincidencia, avisos de duplicados y fusión lado a lado.",

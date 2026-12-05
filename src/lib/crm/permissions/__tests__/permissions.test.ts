@@ -50,9 +50,19 @@ describe("BUILTIN_MATRIX (mirrors the SQL seed)", () => {
     const seed = migration("20261118000000_crm_cases.sql").match(/\$json\$([\s\S]*?)\$json\$/);
     expect(seed).not.toBeNull();
     // The cases seed predates the "reports", "automation" and "products" modules.
-    expect(without(parseAccessMatrix(JSON.parse(seed![1])), "reports", "automation", "products")).toEqual(
-      without(BUILTIN_MATRIX, "reports", "automation", "products")
-    );
+    expect(
+      without(parseAccessMatrix(JSON.parse(seed![1])), "reports", "automation", "products", "setup_import")
+    ).toEqual(without(BUILTIN_MATRIX, "reports", "automation", "products", "setup_import"));
+  });
+
+  it("setup_import defaults equal the XBB import migration $json$ block", () => {
+    const seed = migration("20261205000000_crm_xbb_import.sql").match(/\$json\$([\s\S]*?)\$json\$/);
+    expect(seed).not.toBeNull();
+    const defaults = JSON.parse(seed![1]) as Record<string, unknown>;
+    expect(defaults).toEqual({ super_admin: "full", sales_manager: "none", sales_rep: "none", read_only: "none" });
+    for (const [role, level] of Object.entries(defaults)) {
+      expect(BUILTIN_MATRIX[role].setup_import).toEqual(level);
+    }
   });
 
   it("reports defaults equal the reports migration $json$ block", () => {

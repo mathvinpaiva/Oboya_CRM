@@ -1,0 +1,149 @@
+{
+  "title": "Importação de dados",
+  "description": "Importe clientes de exportações Excel do XBB (销帮帮) para Contas e Contatos.",
+  "steps": {
+    "select": "Selecionar arquivos",
+    "review": "Revisar",
+    "import": "Importar",
+    "result": "Resultado"
+  },
+  "select": {
+    "label": "Arquivos Excel do XBB",
+    "hint": "Escolha um ou dois arquivos .xlsx (Meus clientes, Pool público ou ambos). Os arquivos são lidos no navegador; apenas lotes padronizados são enviados ao servidor.",
+    "dropzone": "Solte os arquivos .xlsx aqui",
+    "chooseFiles": "Escolher arquivos",
+    "maxFiles": "Selecione no máximo {max} arquivos.",
+    "tooLarge": "{name} é maior que {size} MB.",
+    "notXlsx": "{name} não é um arquivo .xlsx.",
+    "parsing": "Lendo arquivos…",
+    "parseFailed": "Não foi possível ler {name}.",
+    "loadingContext": "Carregando contas e usuários existentes…",
+    "clear": "Limpar seleção",
+    "continue": "Revisar importação"
+  },
+  "files": {
+    "format": "Formato",
+    "formatMine": "Meus clientes (我的客户)",
+    "formatPool": "Pool público (公海池)",
+    "rows": "Linhas de dados",
+    "customers": "Clientes",
+    "continuationRows": "Linhas de continuação",
+    "emptyRowsSkipped": "Linhas vazias ignoradas",
+    "remove": "Remover {name}"
+  },
+  "counts": {
+    "customers": "Clientes",
+    "new": "Novos",
+    "merge": "Mesclar com existentes",
+    "inFileMerged": "Mesclados nos arquivos",
+    "contacts": "Contatos",
+    "errors": "Erros",
+    "warnings": "Avisos"
+  },
+  "company": {
+    "label": "Empresa",
+    "hint": "Contas novas e mescladas são vinculadas a esta empresa do grupo quando ainda não têm vínculo."
+  },
+  "owners": {
+    "title": "Mapeamento de responsáveis",
+    "description": "Associe cada responsável do XBB a um usuário do CRM. Nomes sem correspondência ficam com você. Mesclagens em contas existentes nunca alteram o responsável.",
+    "customers": "Clientes",
+    "crmUser": "Usuário do CRM",
+    "autoMatched": "Correspondido",
+    "unmatched": "Sem correspondência",
+    "defaultMe": "{name} (você)",
+    "blankName": "(sem responsável)"
+  },
+  "preview": {
+    "title": "Pré-visualização",
+    "filterAll": "Todos",
+    "filterNew": "Novos",
+    "filterMerge": "Mesclar",
+    "filterMerged": "Mesclados nos arquivos",
+    "filterErrors": "Erros",
+    "colName": "Cliente",
+    "colCountry": "País",
+    "colOwner": "Responsável no XBB",
+    "colMatch": "Correspondência",
+    "colAction": "Ação",
+    "colContacts": "Contatos",
+    "colFill": "Campos a preencher",
+    "colSources": "Origens",
+    "empty": "Nenhuma linha nesta visualização.",
+    "alsoKnownAs": "Também conhecido como: {names}",
+    "pageOf": "Página {page} de {pages}",
+    "previous": "Anterior",
+    "next": "Próxima",
+    "noMatch": "Novo",
+    "matchBy": {
+      "externalRef": "Mesma referência de importação",
+      "name": "Mesmo nome",
+      "email": "Mesmo e-mail",
+      "phone": "Mesmo telefone",
+      "domain": "Mesmo site"
+    },
+    "action": {
+      "create": "Criar",
+      "merge": "Preencher campos vazios",
+      "skip": "Ignorar"
+    }
+  },
+  "warnings": {
+    "title": "Avisos",
+    "continuationWithoutCustomer": "{count, plural, one {# linha de continuação não tinha} other {# linhas de continuação não tinham}} cliente acima.",
+    "invalidEmail": "{count, plural, one {# e-mail inválido foi movido} other {# e-mails inválidos foram movidos}} para a descrição.",
+    "nonPhoneValue": "{count, plural, one {# célula de telefone não parece um número de telefone e foi movida} other {# células de telefone não parecem números de telefone e foram movidas}} para a descrição.",
+    "invalidWebsite": "{count, plural, one {# site inválido foi ignorado} other {# sites inválidos foram ignorados}}.",
+    "urlInAddress": "{count, plural, one {# endereço continha um site que foi movido} other {# endereços continham um site que foi movido}} para o campo de site.",
+    "unknownCountry": "{count, plural, one {# país não foi reconhecido e foi movido} other {# países não foram reconhecidos e foram movidos}} para a descrição.",
+    "contactWithoutName": "{count, plural, one {# contato sem nome foi ignorado} other {# contatos sem nome foram ignorados}}.",
+    "sharedIdentifier": "{count, plural, one {# telefone ou e-mail é compartilhado} other {# telefones ou e-mails são compartilhados}} por muitos clientes e não {count, plural, one {é usado} other {são usados}} na mesclagem.",
+    "ambiguousMatch": "{count, plural, one {# cliente corresponde} other {# clientes correspondem}} a mais de uma conta existente; verifique a coluna de correspondência.",
+    "existingTruncated": "Apenas parte das contas existentes foi carregada, então a detecção de duplicidades está incompleta.",
+    "descriptionTruncated": "{count, plural, one {# descrição foi truncada} other {# descrições foram truncadas}}."
+  },
+  "errors": {
+    "sheetNotFound": "A planilha de importação não foi encontrada.",
+    "headerNotFound": "A linha de cabeçalho de clientes não foi encontrada.",
+    "unsupportedFormat": "Este arquivo não é uma exportação de clientes do XBB compatível.",
+    "fileTooLarge": "Este arquivo tem linhas ou colunas demais.",
+    "missingName": "O nome do cliente está ausente.",
+    "contextFailed": "Não foi possível carregar contas e usuários existentes.",
+    "forbidden": "Você não tem permissão para importar dados.",
+    "scope_all_required": "A importação exige acesso a todos os registros.",
+    "rate_limited": "Muitas solicitações de importação. Tente novamente em instantes.",
+    "invalid_owner": "O responsável selecionado não é um usuário ativo.",
+    "match_not_found": "A conta correspondente não está mais disponível.",
+    "invalid_entity": "A empresa selecionada não está disponível.",
+    "constraint": "Os dados foram rejeitados por uma regra do banco de dados.",
+    "duplicate": "Já existe um registro duplicado.",
+    "failed": "Não foi possível importar a linha.",
+    "network": "Erro de rede. O lote não pôde ser enviado.",
+    "cancelled": "A importação foi cancelada.",
+    "authFailed": "Sua sessão expirou ou você perdeu a permissão de importação; os lotes restantes não foram enviados. Entre novamente e execute de novo — as linhas já importadas não serão duplicadas.",
+    "rowTooLarge": "Este cliente tem dados demais para importar em uma única solicitação."
+  },
+  "run": {
+    "start": "Iniciar importação",
+    "confirmTitle": "Iniciar a importação?",
+    "confirmBody": "{rows} clientes serão criados ou preenchidos em lotes. Valores existentes nunca são sobrescritos. Isso não pode ser desfeito automaticamente.",
+    "importing": "Importando…",
+    "progress": "Lote {done} de {total} · {rows} de {rowsTotal} clientes",
+    "cancel": "Cancelar",
+    "retrying": "Tentando novamente…",
+    "back": "Voltar"
+  },
+  "result": {
+    "title": "Importação concluída",
+    "cancelledTitle": "Importação cancelada",
+    "created": "Criados",
+    "updated": "Atualizados",
+    "unchanged": "Sem alteração",
+    "skipped": "Ignorados",
+    "errors": "Erros",
+    "contactsCreated": "Contatos criados",
+    "downloadCsv": "Baixar relatório (CSV)",
+    "startOver": "Recomeçar",
+    "viewAccounts": "Ver contas"
+  }
+}

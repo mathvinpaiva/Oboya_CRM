@@ -81,7 +81,8 @@
     "setup_lead_assignment": "设置：线索分配",
     "audit_logs": "审计日志",
     "automation": "自动化",
-    "products": "产品(编辑 = 立即同步)"
+    "products": "产品(编辑 = 立即同步)",
+    "setup_import": "设置：数据导入（创建 = 可导入；需要“全部记录”可见范围）"
   },
   "landing": {
     "title": "设置",
@@ -96,7 +97,8 @@
       "pipelineStages": "商机阶段",
       "picklists": "来源、细分市场、原因和标签",
       "leadAssignment": "由谁接收入站线索",
-      "auditLog": "CRM 记录的所有变更"
+      "auditLog": "CRM 记录的所有变更",
+      "dataImport": "从销帮帮 Excel 导出文件导入客户"
     }
   },
   "access": {
