@@ -221,6 +221,41 @@ describe("Casdoor employee policy", () => {
   });
 });
 
+describe("Casdoor back-channel logout enforcement (session auth time)", () => {
+  const jwt = (amr: unknown[]) =>
+    `h.${Buffer.from(JSON.stringify({ amr })).toString("base64url")}.s`;
+  const user = {
+    id: "user-1",
+    user_metadata: { casdoor_sub: "sub-1", casdoor_auth_at: 1_000 },
+  } as unknown as Parameters<typeof isCasdoorSessionRevoked>[1];
+  function clientWith(method: string, ts: number) {
+    const maybeSingle = vi
+      .fn()
+      .mockResolvedValue({ data: { logout_at: "2023-11-15T00:00:00.000Z" }, error: null });
+    const from = vi.fn().mockReturnValue({
+      select: () => ({ eq: () => ({ maybeSingle }) }),
+    });
+    const getSession = async () => ({
+      data: { session: { access_token: jwt([{ method, timestamp: ts }]) } },
+    });
+    return { from, auth: { getSession } } as unknown as Parameters<typeof isCasdoorSessionRevoked>[0];
+  }
+  const logoutSec = Date.parse("2023-11-15T00:00:00.000Z") / 1000;
+
+  it("does not revoke a password session created after the logout", async () => {
+    expect(await isCasdoorSessionRevoked(clientWith("password", logoutSec + 10), user)).toBe(false);
+  });
+  it("does not revoke a password session even when older than the logout", async () => {
+    expect(await isCasdoorSessionRevoked(clientWith("password", logoutSec - 10), user)).toBe(false);
+  });
+  it("revokes a Casdoor (otp) session created before the logout", async () => {
+    expect(await isCasdoorSessionRevoked(clientWith("otp", logoutSec - 10), user)).toBe(true);
+  });
+  it("keeps a Casdoor session created after the logout", async () => {
+    expect(await isCasdoorSessionRevoked(clientWith("otp", logoutSec + 10), user)).toBe(false);
+  });
+});
+
 describe("Casdoor back-channel logout enforcement", () => {
   const user = {
     id: "user-1",

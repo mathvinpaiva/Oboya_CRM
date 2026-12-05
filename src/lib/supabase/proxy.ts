@@ -65,7 +65,13 @@ export async function updateSession(request: NextRequest) {
 
   // A Casdoor back-channel logout can invalidate a still-valid Supabase token.
   if (user && !callback && (await isCasdoorSessionRevoked(supabase, user))) {
-    return redirectTo(request, "/login", "?error=signedout");
+    // Drop the session cookies here: the login page must not depend on its
+    // client-side signOut() (redirecting /login to itself would loop forever).
+    await supabase.auth.signOut({ scope: "local" });
+    if (PUBLIC_PATHS.includes(pathname)) return response;
+    const redirect = redirectTo(request, "/login", "?error=signedout");
+    response.cookies.getAll().forEach((cookie) => redirect.cookies.set(cookie));
+    return redirect;
   }
 
   if (!user) {
