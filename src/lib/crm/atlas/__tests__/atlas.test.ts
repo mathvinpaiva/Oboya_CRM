@@ -58,7 +58,8 @@ describe("atlas signature", () => {
     expect(auth({ signatureHeader: null })).toEqual({ ok: false, status: 401 });
     expect(auth({ countryHeader: "ZAF" })).toEqual({ ok: false, status: 400 });
     expect(auth({ countryHeader: null })).toEqual({ ok: false, status: 400 });
-    expect(auth({ env: {} })).toEqual({ ok: false, status: 503 });
+    // a country with no secret looks like a bad signature: the answer does not reveal which countries are configured
+    expect(auth({ env: {} })).toEqual({ ok: false, status: 401 });
     expect(secretForCountry(ENV, "za")).toBeNull(); // lower case is not a country code
   });
 
@@ -138,8 +139,20 @@ describe("atlas schema", () => {
   it("parses lookup and accounts queries", () => {
     expect(parseLookup({ atlasRef: "atlas:ZA:1", company: { name: "A" } }).ok).toBe(true);
     const q = parseAccountsQuery({});
-    expect(q.ok && q.data.limit).toBe(200);
+    expect(q.ok && q.data.limit).toBe(100);
     expect(parseAccountsQuery({ limit: "500" }).ok).toBe(false);
+    expect(parseAccountsQuery({ limit: "101" }).ok).toBe(false);
+  });
+
+  it("refuses a wildcard in the user e-mail and drops unsafe websites and malformed company e-mails", () => {
+    expect(parseSend({ ...validSend, userEmail: "*@oboya.com" }).ok).toBe(false);
+    expect(parseSend({ ...validSend, userEmail: "a%@oboya.com" }).ok).toBe(false);
+    const r = parseSend({ ...validSend, company: { ...validSend.company, website: "javascript:alert(1)", email: "not-an-email" } });
+    expect(r.ok && r.data.company.website).toBeUndefined();
+    expect(r.ok && r.data.company.email).toBeUndefined();
+    const ok = parseSend({ ...validSend, company: { ...validSend.company, website: "green.example.co.za", email: "Info@Green.example" } });
+    expect(ok.ok && ok.data.company.website).toBe("https://green.example.co.za");
+    expect(ok.ok && ok.data.company.email).toBe("info@green.example");
   });
 });
 
@@ -227,7 +240,7 @@ class Query implements PromiseLike<{ data: unknown; error: { code?: string; mess
     const rows = this.db.tables[this.table];
     if (this.op === "insert") {
       const ref = this.payload.external_ref;
-      if (ref && this.db.failInsert === this.table) return { data: null, error: { message: "boom" } };
+      if (this.db.failInsert === this.table) return { data: null, error: { message: "boom" } };
       if (ref && rows.some((r) => r.external_ref === ref && !r.deleted_at)) return { data: null, error: { code: "23505", message: "duplicate" } };
       const row: Row = { id: `${this.table}-${rows.length + 1}`, deleted_at: null, updated_at: "2026-12-07T00:00:00Z", ...this.payload };
       if (this.table === "crm_accounts") row.tax_id_norm = String(row.tax_id ?? "").replace(/[^A-Za-z0-9]/g, "").toUpperCase();
@@ -236,6 +249,7 @@ class Query implements PromiseLike<{ data: unknown; error: { code?: string; mess
     }
     const hit = rows.filter((r) => this.filters.every((f) => f(r)));
     if (this.op === "update") {
+      if (this.db.failUpdate === this.table) return { data: null, error: { message: "update boom" } };
       for (const r of hit) Object.assign(r, this.payload);
       return { data: null, error: null };
     }
@@ -262,9 +276,11 @@ class Query implements PromiseLike<{ data: unknown; error: { code?: string; mess
 
 class FakeDb {
   failInsert = "";
+  failUpdate = "";
   pickOwner: string | null = null;
   tables: Record<string, Row[]> = {
     crm_accounts: [],
+    crm_account_entities: [],
     crm_opportunities: [],
     crm_activities: [],
     crm_users: [
@@ -389,6 +405,59 @@ describe("atlas send", () => {
     expect(db.tables.crm_accounts[0]).toMatchObject({ external_ref: null });
     expect(db.tables.crm_accounts[0].deleted_at).toBeTruthy();
   });
+
+  it("links the entity as the primary entity of the new account", async () => {
+    const db = new FakeDb();
+    await send(db);
+    expect(db.tables.crm_account_entities).toEqual([
+      expect.objectContaining({ account_id: db.tables.crm_accounts[0].id, entity_id: ENTITY_INTL, is_primary: true, created_by: "u-seller" }),
+    ]);
+  });
+
+  it("reports a failed rollback instead of hiding it", async () => {
+    const db = new FakeDb();
+    db.failInsert = "crm_opportunities";
+    db.failUpdate = "crm_accounts";
+    await expect(send(db)).rejects.toThrow(/update boom/);
+  });
+
+  it("finishes an account that was left without its opportunity instead of replaying an empty answer", async () => {
+    const db = new FakeDb();
+    db.failInsert = "crm_opportunities";
+    db.failUpdate = "crm_accounts"; // the rollback fails too: an orphan account stays behind
+    await expect(send(db)).rejects.toBeTruthy();
+    db.failInsert = "";
+    db.failUpdate = "";
+    const r = await send(db);
+    expect(r.status).toBe(200);
+    expect(db.tables.crm_accounts).toHaveLength(1);
+    expect(db.tables.crm_opportunities).toHaveLength(1);
+    expect(r.status === 200 && r.body.opportunityId).toBeTruthy();
+  });
+
+  it("lets go of the reference held by an opportunity of a deleted account, so the company can be sent again", async () => {
+    const db = new FakeDb();
+    await send(db);
+    db.tables.crm_accounts[0].deleted_at = "2026-12-02T00:00:00Z"; // deleted in the CRM; its opportunity keeps the reference
+    const r = await send(db);
+    expect(r.status).toBe(201);
+    expect(db.tables.crm_opportunities.filter((o) => !o.deleted_at)).toHaveLength(1);
+    expect(db.tables.crm_opportunities[0].external_ref).toBeNull();
+  });
+
+  it("refuses a seller that is only known by a wildcard e-mail", async () => {
+    const db = new FakeDb();
+    const r = await send(db, { userEmail: "%@oboya.com" });
+    expect(r).toEqual({ status: 422, body: { error: "no_owner" } });
+  });
+
+  it("treats a short name that matches a longer one once legal words are dropped as the same company", async () => {
+    const db = new FakeDb();
+    await send(db, { company: { name: "Flores (Pty) Ltd", registration: "", city: "" } });
+    const r = await send(db, { atlasRef: "atlas:ZA:5005", company: { name: "Flores", registration: "", city: "" } });
+    expect(r.status).toBe(409);
+    expect(r.status === 409 && r.body.error).toBe("similar");
+  });
 });
 
 describe("atlas lookup, entities and sync page", () => {
@@ -401,6 +470,13 @@ describe("atlas lookup, entities and sync page", () => {
     expect(byRef.matches).toHaveLength(1);
     const none = await lookup(asDb(db), "ZA", { atlasRef: "atlas:ZA:77", company: { name: "Nobody Ltd", registration: "1999/000001/07" } }, site);
     expect(none.matches).toHaveLength(0);
+  });
+
+  it("does not look up a reference of another country, and never sees another country's accounts", async () => {
+    const db = new FakeDb();
+    await send(db);
+    expect((await lookup(asDb(db), "ZA", { atlasRef: "atlas:BR:1001", company: { name: "Green Nursery (Pty) Ltd", registration: "2015 123456 07" } }, site)).matches).toHaveLength(0);
+    expect((await lookup(asDb(db), "BR", { atlasRef: "atlas:BR:1", company: { name: "Green Nursery (Pty) Ltd", registration: "2015 123456 07" } }, site)).matches).toHaveLength(0);
   });
 
   it("offers an entity tied to a country only to that country", async () => {

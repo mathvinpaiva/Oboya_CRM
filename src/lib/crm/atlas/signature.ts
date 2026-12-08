@@ -62,7 +62,8 @@ export function authenticateAtlas(args: {
   const country = (args.countryHeader ?? "").trim().toUpperCase();
   if (!COUNTRY_RE.test(country)) return { ok: false, status: 400 };
   const secret = secretForCountry(args.env, country);
-  if (!secret) return { ok: false, status: 503 };
+  // a country without a secret answers like a bad signature, so the response does not tell which countries are configured
+  if (!secret) return { ok: false, status: 401 };
   const check: SignatureCheck = verifySignature(
     secret,
     args.signatureHeader,

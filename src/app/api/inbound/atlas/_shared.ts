@@ -46,7 +46,8 @@ export type AtlasContext = {
 };
 
 export async function atlasRoute(request: Request, method: "GET" | "POST", handler: (ctx: AtlasContext) => Promise<Response>): Promise<Response> {
-  if (!isServiceRoleConfigured()) return json({ error: "Service unavailable" }, 503);
+  // without the public site URL the "open in CRM" links would be broken
+  if (!isServiceRoleConfigured() || !process.env.NEXT_PUBLIC_SITE_URL?.trim()) return json({ error: "Service unavailable" }, 503);
 
   let raw: Buffer;
   try {

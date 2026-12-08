@@ -30,12 +30,23 @@ export type AccountRow = {
 
 const ACCOUNT_COLS = "id, name, owner_id, tax_id, billing_city, billing_state, external_ref, country_code, updated_at";
 
+/** Ids per `.in()` filter: they travel in the URL, so a long list would hit the gateway limit. */
+const IN_CHUNK = 100;
+/** Activities read per chunk of accounts (a busy account cannot push the others' last activity out). */
+const ACTIVITY_CAP = 1000;
+
 /** Escapes LIKE wildcards so ilike behaves as a case-insensitive equality. */
 export const likeExact = (value: string) => value.replace(/[\\%_]/g, (c) => `\\${c}`);
 
 function must<T>(r: { data: T | null; error: { message?: string } | null }, what: string): T {
   if (r.error) throw Object.assign(new Error(`${what}: ${r.error.message ?? "failed"}`), r.error);
   return (r.data ?? ([] as unknown)) as T;
+}
+
+function chunks<T>(items: T[], size = IN_CHUNK): T[][] {
+  const out: T[][] = [];
+  for (let i = 0; i < items.length; i += size) out.push(items.slice(i, i + size));
+  return out;
 }
 
 type StageRel = { label: string; kind: StageKind } | { label: string; kind: StageKind }[] | null;
@@ -54,14 +65,19 @@ export async function statusesFor(
   if (accounts.length === 0) return [];
   const accountIds = accounts.map((a) => a.id);
 
-  const oppRows = must(
-    await db
-      .from("crm_opportunities")
-      .select("id, account_id, owner_id, updated_at, stage:crm_pipeline_stages(label, kind)")
-      .in("account_id", accountIds)
-      .is("deleted_at", null),
-    "opportunities"
-  ) as unknown as (Omit<OpportunityRow, "stage"> & { stage: StageRel })[];
+  const oppRows: (Omit<OpportunityRow, "stage"> & { stage: StageRel })[] = [];
+  for (const ids of chunks(accountIds)) {
+    oppRows.push(
+      ...(must(
+        await db
+          .from("crm_opportunities")
+          .select("id, account_id, owner_id, updated_at, stage:crm_pipeline_stages(label, kind)")
+          .in("account_id", ids)
+          .is("deleted_at", null),
+        "opportunities"
+      ) as unknown as (Omit<OpportunityRow, "stage"> & { stage: StageRel })[])
+    );
+  }
   const oppsByAccount = new Map<string, OpportunityRow[]>();
   for (const o of oppRows) {
     const row: OpportunityRow = { ...o, stage: oneStage(o.stage) };
@@ -70,23 +86,28 @@ export async function statusesFor(
 
   const ownerIds = [...new Set([...accounts.map((a) => a.owner_id), ...oppRows.map((o) => o.owner_id)].filter((x): x is string => !!x))];
   const ownerNames = new Map<string, string>();
-  if (ownerIds.length > 0) {
-    const users = must(await db.from("crm_users").select("id, full_name").in("id", ownerIds), "users") as { id: string; full_name: string }[];
+  for (const ids of chunks(ownerIds)) {
+    const users = must(await db.from("crm_users").select("id, full_name").in("id", ids), "users") as { id: string; full_name: string }[];
     for (const u of users) ownerNames.set(u.id, u.full_name);
   }
 
   // last activity of the account or of any of its opportunities
   const whatIds = [...accountIds, ...oppRows.map((o) => o.id)];
-  const acts = must(
-    await db
-      .from("crm_activities")
-      .select("what_id, created_at, completed_at")
-      .in("what_id", whatIds)
-      .is("deleted_at", null)
-      .order("created_at", { ascending: false })
-      .limit(1000),
-    "activities"
-  ) as { what_id: string; created_at: string; completed_at: string | null }[];
+  const acts: { what_id: string; created_at: string; completed_at: string | null }[] = [];
+  for (const ids of chunks(whatIds)) {
+    acts.push(
+      ...(must(
+        await db
+          .from("crm_activities")
+          .select("what_id, created_at, completed_at")
+          .in("what_id", ids)
+          .is("deleted_at", null)
+          .order("created_at", { ascending: false })
+          .limit(ACTIVITY_CAP),
+        "activities"
+      ) as { what_id: string; created_at: string; completed_at: string | null }[])
+    );
+  }
   const oppAccount = new Map(oppRows.map((o) => [o.id, o.account_id]));
   const lastByAccount = new Map<string, string | null>();
   for (const a of acts) {
@@ -115,6 +136,7 @@ export async function statusesFor(
 
 export type Found = { exact: AccountRow[]; similar: { account: AccountRow; score: number }[] };
 
+/** Every query is bound to the country that signed: an Atlas of one country never sees an account of another. */
 export async function findMatches(
   db: Db,
   country: string,
@@ -123,7 +145,10 @@ export async function findMatches(
 ): Promise<Found> {
   const exact = new Map<string, AccountRow>();
 
-  const byRef = must(await db.from("crm_accounts").select(ACCOUNT_COLS).eq("external_ref", atlasRef).is("deleted_at", null), "accounts by ref") as AccountRow[];
+  const byRef = must(
+    await db.from("crm_accounts").select(ACCOUNT_COLS).eq("external_ref", atlasRef).eq("country_code", country).is("deleted_at", null),
+    "accounts by ref"
+  ) as AccountRow[];
   for (const a of byRef) exact.set(a.id, a);
 
   const reg = normalizeRegistration(company.registration);
@@ -136,7 +161,8 @@ export async function findMatches(
   }
 
   const similar: Found["similar"] = [];
-  const near = must(await db.rpc("crm_atlas_similar_accounts", { p_country: country, p_name: company.name, p_min: 0.5 }), "similar accounts") as {
+  // 0.3 is pg_trgm's own threshold: "Flores" and "Flores (Pty) Ltd" score 0.47 and must still reach the name rule below
+  const near = must(await db.rpc("crm_atlas_similar_accounts", { p_country: country, p_name: company.name, p_min: 0.3 }), "similar accounts") as {
     id: string;
     score: number;
   }[];
@@ -147,8 +173,9 @@ export async function findMatches(
     const wanted = normalizeName(company.name);
     for (const a of rows) {
       const s = score.get(a.id) ?? 0;
-      const sameName = normalizeName(a.name) === wanted;
-      if (!(sameName || s >= 0.8)) continue; // 0.5-0.8 only counts when the names agree once legal suffixes are dropped
+      // a name that normalizes to nothing (all legal words, or no Latin letters) is never "the same name"
+      const sameName = wanted !== "" && normalizeName(a.name) === wanted;
+      if (!(sameName || s >= 0.8)) continue; // below 0.8 only counts when the names agree once legal suffixes are dropped
       if (sameCity(a.billing_city, company.city) === false) continue; // another city: another branch
       similar.push({ account: a, score: sameName ? Math.max(s, 0.9) : s });
     }
@@ -161,6 +188,8 @@ export async function findMatches(
 export type LookupInput = { atlasRef: string; company: { name: string; registration?: string; city?: string } };
 
 export async function lookup(db: Db, country: string, payload: LookupInput, siteUrl: string): Promise<{ matches: AtlasStatus[] }> {
+  // a reference of another country is not ours to look up (the route answers 400; this keeps the rule in the logic too)
+  if (atlasRefCountry(payload.atlasRef) !== country) return { matches: [] };
   const found = await findMatches(db, country, payload.atlasRef, payload.company);
   const map = new Map<string, { match: "exact" | "similar"; score?: number }>();
   for (const a of found.exact) map.set(a.id, { match: "exact" });
@@ -184,7 +213,7 @@ export async function listEntities(db: Db, country: string) {
 
 export type AccountItem = AtlasStatus & { taxId: string | null; externalRef: string | null; city: string | null; state: string | null };
 
-/** One page of the accounts of a country (keyset on id), with the status Atlas shows. */
+/** One page of the accounts of a country (keyset on id), with the status Atlas shows. Accounts deleted in the CRM are not listed: Atlas replaces its whole copy at every refresh. */
 export async function accountsPage(db: Db, country: string, cursor: string | undefined, limit: number, siteUrl: string) {
   let q = db.from("crm_accounts").select(ACCOUNT_COLS).eq("country_code", country).is("deleted_at", null).order("id").limit(limit + 1);
   if (cursor) q = q.gt("id", cursor);
@@ -212,12 +241,15 @@ export type SendResult =
 
 const isUnique = (e: { code?: string } | null) => e?.code === "23505";
 
+/** The owner: the CRM user with exactly this e-mail (active, role that can write), else the Setup assignment RULES; null when none gives one. */
 async function resolveOwner(db: Db, email: string, country: string, entityId: string): Promise<string | null> {
+  const wanted = email.trim().toLowerCase();
   const users = must(
-    await db.from("crm_users").select("id, status, role:crm_roles(can_write)").ilike("email", likeExact(email)).limit(1),
+    await db.from("crm_users").select("id, email, status, role:crm_roles(can_write)").ilike("email", likeExact(wanted)).limit(5),
     "user"
-  ) as unknown as { id: string; status: string; role: { can_write: boolean } | { can_write: boolean }[] | null }[];
-  const u = users[0];
+  ) as unknown as { id: string; email: string; status: string; role: { can_write: boolean } | { can_write: boolean }[] | null }[];
+  // compare in code as well: no pattern a client could smuggle into the filter can pick someone else
+  const u = users.find((x) => x.email?.trim().toLowerCase() === wanted);
   const role = Array.isArray(u?.role) ? u.role[0] : u?.role;
   if (u && u.status === "active" && role?.can_write) return u.id;
   const picked = await db.rpc("crm_atlas_pick_owner", { p_country: country, p_entity: entityId });
@@ -236,26 +268,91 @@ function describe(country: string, c: AtlasCompany): string {
   return parts.join(" · ").slice(0, 2000);
 }
 
+type Entity = { id: string; country_code: string | null; default_currency: string };
+
+async function loadEntity(db: Db, country: string, entityId: string): Promise<{ entity: Entity } | { error: SendResult }> {
+  const rows = must(
+    await db.from("crm_entities").select("id, country_code, default_currency").eq("id", entityId).eq("active", true).limit(1),
+    "entity"
+  ) as Entity[];
+  const entity = rows[0];
+  if (!entity) return { error: { status: 400, body: { error: "unknown_entity" } } };
+  if (entity.country_code && entity.country_code !== country) return { error: { status: 400, body: { error: "entity_country_mismatch" } } };
+  return { entity };
+}
+
+/** The first open stage of the default pipeline (else of the first active one). */
+async function firstOpenStage(db: Db): Promise<{ pipelineId: string; stage: { id: string; label: string; kind: StageKind } } | { error: SendResult }> {
+  const pipe = must(
+    await db.from("crm_pipelines").select("id").eq("active", true).order("is_default", { ascending: false }).order("sort_order").limit(1),
+    "pipeline"
+  ) as { id: string }[];
+  if (!pipe[0]) return { error: { status: 400, body: { error: "no_pipeline" } } };
+  const stages = must(
+    await db.from("crm_pipeline_stages").select("id, label, probability, kind").eq("pipeline_id", pipe[0].id).eq("active", true).eq("kind", "open").order("sort_order").limit(1),
+    "stage"
+  ) as { id: string; label: string; probability: number; kind: StageKind }[];
+  if (!stages[0]) return { error: { status: 400, body: { error: "no_stage" } } };
+  return { pipelineId: pipe[0].id, stage: stages[0] };
+}
+
+async function insertOpportunity(
+  db: Db,
+  a: { atlasRef: string; name: string; accountId: string; ownerId: string; description: string; entity: Entity; pipelineId: string; stageId: string }
+) {
+  return db
+    .from("crm_opportunities")
+    .insert({
+      name: `${a.name} — Atlas`.slice(0, 200),
+      account_id: a.accountId,
+      pipeline_id: a.pipelineId,
+      stage_id: a.stageId,
+      currency: a.entity.default_currency,
+      entity_id: a.entity.id,
+      lead_source: "atlas",
+      description: a.description,
+      external_ref: a.atlasRef,
+      owner_id: a.ownerId,
+      created_by: a.ownerId,
+      updated_by: a.ownerId,
+    })
+    .select("id")
+    .single();
+}
+
 export async function sendCompany(db: Db, country: string, payload: SendPayload, siteUrl: string, attempt = 0): Promise<SendResult> {
   // one Atlas installation, one country: the reference must be of the country that signed the request
   if (atlasRefCountry(payload.atlasRef) !== country) return { status: 400, body: { error: "country_mismatch" } };
 
-  const entityRows = must(
-    await db.from("crm_entities").select("id, country_code, default_currency").eq("id", payload.entityId).eq("active", true).limit(1),
-    "entity"
-  ) as { id: string; country_code: string | null; default_currency: string }[];
-  const entity = entityRows[0];
-  if (!entity) return { status: 400, body: { error: "unknown_entity" } };
-  if (entity.country_code && entity.country_code !== country) return { status: 400, body: { error: "entity_country_mismatch" } };
-
   const c = payload.company;
+  const description = describe(country, c);
   const found = await findMatches(db, country, payload.atlasRef, { name: c.name, registration: c.registration, city: c.city });
 
+  // the same Atlas reference again: a replay (checked before the entity, so a replay still answers after an entity is switched off)
   const mine = found.exact.find((a) => a.external_ref === payload.atlasRef);
   if (mine) {
     const [status] = await statusesFor(db, [mine], siteUrl, new Map());
-    return { status: 200, body: { accountId: mine.id, opportunityId: status.opportunityId, url: status.url, ownerName: status.ownerName, stage: status.stage, replayed: true } };
+    let opportunityId = status.opportunityId;
+    let stage = status.stage;
+    if (!opportunityId) {
+      // an account without its opportunity (a send that was cut short): finish it instead of replaying an empty answer
+      const e = await loadEntity(db, country, payload.entityId);
+      if ("error" in e) return e.error;
+      const st = await firstOpenStage(db);
+      if ("error" in st) return st.error;
+      if (!mine.owner_id) return { status: 422, body: { error: "no_owner" } };
+      const opp = await insertOpportunity(db, { atlasRef: payload.atlasRef, name: mine.name, accountId: mine.id, ownerId: mine.owner_id, description, entity: e.entity, pipelineId: st.pipelineId, stageId: st.stage.id });
+      if (opp.error) throw opp.error;
+      opportunityId = opp.data.id;
+      stage = { label: st.stage.label, kind: st.stage.kind };
+    }
+    return { status: 200, body: { accountId: mine.id, opportunityId, url: status.url, ownerName: status.ownerName, stage, replayed: true } };
   }
+
+  const e = await loadEntity(db, country, payload.entityId);
+  if ("error" in e) return e.error;
+  const entity = e.entity;
+
   if (found.exact.length > 0) {
     const matches = await statusesFor(db, found.exact, siteUrl, new Map(found.exact.map((a) => [a.id, { match: "exact" as const }])));
     return { status: 409, body: { error: "exists", matches } };
@@ -273,19 +370,17 @@ export async function sendCompany(db: Db, country: string, payload: SendPayload,
   const ownerId = await resolveOwner(db, payload.userEmail, country, entity.id);
   if (!ownerId) return { status: 422, body: { error: "no_owner" } };
 
-  const pipe = must(
-    await db.from("crm_pipelines").select("id").eq("active", true).order("is_default", { ascending: false }).order("sort_order").limit(1),
-    "pipeline"
-  ) as { id: string }[];
-  if (!pipe[0]) return { status: 400, body: { error: "no_pipeline" } };
-  const stages = must(
-    await db.from("crm_pipeline_stages").select("id, label, probability, kind").eq("pipeline_id", pipe[0].id).eq("active", true).eq("kind", "open").order("sort_order").limit(1),
-    "stage"
-  ) as { id: string; label: string; probability: number; kind: StageKind }[];
-  const stage = stages[0];
-  if (!stage) return { status: 400, body: { error: "no_stage" } };
+  const st = await firstOpenStage(db);
+  if ("error" in st) return st.error;
 
-  const description = describe(country, c);
+  // an opportunity still holding this reference belongs to an account that was deleted in the CRM (deleting an account does not delete
+  // its opportunities): let go of the reference, or the unique index on it would fail every new send of this company
+  const stale = must(await db.from("crm_opportunities").select("id").eq("external_ref", payload.atlasRef).is("deleted_at", null), "stale opportunities") as { id: string }[];
+  for (const s of stale) {
+    const freed = await db.from("crm_opportunities").update({ deleted_at: new Date().toISOString(), external_ref: null }).eq("id", s.id);
+    if (freed.error) throw freed.error;
+  }
+
   const account = await db
     .from("crm_accounts")
     .insert({
@@ -309,37 +404,32 @@ export async function sendCompany(db: Db, country: string, payload: SendPayload,
     })
     .select("id")
     .single();
-  if (isUnique(account.error) && attempt === 0) return sendCompany(db, country, payload, siteUrl, attempt + 1); // lost a race: resolves to the winner
+  // lost a race (the same reference or, with another reference, the same registration number): resolves to the winner
+  if (isUnique(account.error) && attempt === 0) return sendCompany(db, country, payload, siteUrl, attempt + 1);
   if (account.error) throw account.error;
 
-  const opp = await db
-    .from("crm_opportunities")
-    .insert({
-      name: `${c.name} — Atlas`.slice(0, 200),
-      account_id: account.data.id,
-      pipeline_id: pipe[0].id,
-      stage_id: stage.id,
-      currency: entity.default_currency,
-      entity_id: entity.id,
-      lead_source: "atlas",
-      description,
-      external_ref: payload.atlasRef,
-      owner_id: ownerId,
-      created_by: ownerId,
-      updated_by: ownerId,
-    })
-    .select("id")
-    .single();
+  // take the account back when the rest fails: the rollback itself is checked, so a failed rollback is never silent
+  const undo = async () => {
+    const r = await db.from("crm_accounts").update({ deleted_at: new Date().toISOString(), external_ref: null }).eq("id", account.data.id);
+    if (r.error) throw r.error;
+  };
+
+  // the entity is also the account's primary entity (as crm_create_account and the XBB import do)
+  const link = await db.from("crm_account_entities").insert({ account_id: account.data.id, entity_id: entity.id, is_primary: true, created_by: ownerId });
+  if (link.error) {
+    await undo();
+    throw link.error;
+  }
+
+  const opp = await insertOpportunity(db, { atlasRef: payload.atlasRef, name: c.name, accountId: account.data.id, ownerId, description, entity, pipelineId: st.pipelineId, stageId: st.stage.id });
   if (opp.error) {
-    // no account without its opportunity: take the account back (soft delete) and let the caller retry
-    await db.from("crm_accounts").update({ deleted_at: new Date().toISOString(), deleted_by: ownerId, external_ref: null }).eq("id", account.data.id);
-    if (isUnique(opp.error) && attempt === 0) return sendCompany(db, country, payload, siteUrl, attempt + 1);
+    await undo();
     throw opp.error;
   }
 
   const [status] = await statusesFor(db, [{ id: account.data.id, name: c.name, owner_id: ownerId }], siteUrl, new Map());
   return {
     status: 201,
-    body: { accountId: account.data.id, opportunityId: opp.data.id, url: status.url, ownerName: status.ownerName, stage: { label: stage.label, kind: stage.kind } },
+    body: { accountId: account.data.id, opportunityId: opp.data.id, url: status.url, ownerName: status.ownerName, stage: { label: st.stage.label, kind: st.stage.kind } },
   };
 }

@@ -20,7 +20,7 @@ Same HMAC scheme as `docs/INBOUND-LEADS.md`, with the country in it:
 | `X-Oboya-Signature` | `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, t + "." + METHOD + "\n" + path?query + "\n" + CC + "\n" + rawBody)>` |
 
 The secret is `ATLAS_INTEGRATION_SECRET_<CC>` (one per country, server-only on both sides). A signature is valid for one method, one path with its
-query and one country; `|now - t| <= 300 s`. A country without a secret answers `503`; a bad signature `401` (no detail); a bad country header `400`.
+query and one country; `|now - t| <= 300 s`. A country without a secret or a bad signature answers `401` (no detail, so the answer does not reveal which countries are configured); `503` only when the service role or `NEXT_PUBLIC_SITE_URL` is missing; a bad country header `400`.
 Every endpoint works only on the accounts of the country that signed, so a country's Atlas can neither read nor create another country's data.
 
 ## Endpoints
@@ -28,7 +28,7 @@ Every endpoint works only on the accounts of the country that signed, so a count
 | Route | Purpose |
 |---|---|
 | `GET /api/inbound/atlas/entities` | Group entities this country can send to (an entity tied to another country is left out). |
-| `GET /api/inbound/atlas/accounts?cursor=<id>&limit=<1-200>` | One page (keyset on id) of the country's accounts with `taxId`, `externalRef`, `city`, `state`, `ownerName`, `stage {label, kind}`, `opportunityId`, `lastActivityAt`, `url`. Atlas reads every page to refresh its copy. Response: `{ accounts, nextCursor, serverTime }`. |
+| `GET /api/inbound/atlas/accounts?cursor=<id>&limit=<1-100, default 100>` | One page (keyset on id) of the country's accounts with `taxId`, `externalRef`, `city`, `state`, `ownerName`, `stage {label, kind}`, `opportunityId`, `lastActivityAt`, `url`. Atlas reads every page to refresh its copy. Response: `{ accounts, nextCursor, serverTime }`. |
 | `POST /api/inbound/atlas/lookup` | `{ atlasRef, company: { name, registration?, city? } }` -> `{ matches: [{ match: "exact" \| "similar", ...status }] }`. |
 | `POST /api/inbound/atlas/send` | `{ atlasRef, entityId, userEmail, confirmSimilar?, company: {...} }` creates the account and the opportunity. |
 
@@ -68,4 +68,7 @@ owner, no contacts, no amounts.
 ## Not covered
 
 - Atlas does not write to the CRM except through `send`; stage changes and activities happen in the CRM and reach Atlas on its next refresh.
-- The SQL of the migration was written without a local Postgres: apply it to the test project and run `send` and `accounts` once before production.
+- The SQL of the two migrations (`20261207000000_crm_atlas_integration.sql`, `20261207000100_crm_atlas_hardening.sql`) was written without a local Postgres: apply both to the test project and run `send` and `accounts` once before production.
+- The prefix `atlas:` of `external_ref` is reserved (trigger): only the service role writes it. One live Atlas account per registration number and country (unique index).
+- Concurrency: two Atlas sends race safely (unique indexes). A company created in the CRM by hand at the same instant is not covered; the next lookup will show it.
+- Deleting an account in the CRM does not delete its opportunities; a new send of that company releases the stale reference.
