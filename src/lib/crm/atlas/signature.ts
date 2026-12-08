@@ -39,11 +39,16 @@ export function atlasSignatureHeader(
   return `t=${timestamp},v1=${v1}`;
 }
 
-/** The secret of a country, from the environment; null when it is not configured (the endpoint answers 503). */
+/**
+ * The secret of a country, from the environment: ATLAS_INTEGRATION_SECRET_<CC> when that country has its own, else the shared
+ * ATLAS_INTEGRATION_SECRET used by every Atlas installation. Null when neither is set (the request is refused).
+ */
 export function secretForCountry(env: Record<string, string | undefined>, country: string): string | null {
   if (!COUNTRY_RE.test(country)) return null;
-  const secret = env[`ATLAS_INTEGRATION_SECRET_${country}`]?.trim();
-  return secret ? secret : null;
+  const own = env[`ATLAS_INTEGRATION_SECRET_${country}`]?.trim();
+  if (own) return own;
+  const shared = env.ATLAS_INTEGRATION_SECRET?.trim();
+  return shared ? shared : null;
 }
 
 export type AtlasAuth =

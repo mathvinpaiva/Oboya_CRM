@@ -19,7 +19,7 @@ Same HMAC scheme as `docs/INBOUND-LEADS.md`, with the country in it:
 | `X-Atlas-Country` | ISO alpha-2 of the Atlas installation, e.g. `ZA` |
 | `X-Oboya-Signature` | `t=<unix seconds>,v1=<hex HMAC-SHA256(secret, t + "." + METHOD + "\n" + path?query + "\n" + CC + "\n" + rawBody)>` |
 
-The secret is `ATLAS_INTEGRATION_SECRET_<CC>` (one per country, server-only on both sides). A signature is valid for one method, one path with its
+The secret is `ATLAS_INTEGRATION_SECRET` (one shared by every Atlas installation) unless a country has its own `ATLAS_INTEGRATION_SECRET_<CC>`, which then wins for that country (server-only on both sides). The country is still signed and every query stays inside it, but with a shared secret the separation between countries rests on each installation's own `country` setting. A signature is valid for one method, one path with its
 query and one country; `|now - t| <= 300 s`. A country without a secret or a bad signature answers `401` (no detail, so the answer does not reveal which countries are configured); `503` only when the service role or `NEXT_PUBLIC_SITE_URL` is missing; a bad country header `400`.
 Every endpoint works only on the accounts of the country that signed, so a country's Atlas can neither read nor create another country's data.
 

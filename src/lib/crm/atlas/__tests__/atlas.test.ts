@@ -63,6 +63,16 @@ describe("atlas signature", () => {
     expect(secretForCountry(ENV, "za")).toBeNull(); // lower case is not a country code
   });
 
+  it("uses one shared secret for every country, unless a country has its own", () => {
+    const shared = { ATLAS_INTEGRATION_SECRET: "one-for-all" };
+    expect(secretForCountry(shared, "ZA")).toBe("one-for-all");
+    expect(secretForCountry(shared, "BR")).toBe("one-for-all");
+    expect(secretForCountry({ ...shared, ATLAS_INTEGRATION_SECRET_ZA: "za-own" }, "ZA")).toBe("za-own");
+    expect(secretForCountry({ ...shared, ATLAS_INTEGRATION_SECRET_ZA: "za-own" }, "BR")).toBe("one-for-all");
+    const h = atlasSignatureHeader("one-for-all", "POST", "/api/inbound/atlas/send", "BR", "{}", NOW);
+    expect(auth({ env: shared, countryHeader: "BR", signatureHeader: h, rawBody: Buffer.from("{}") })).toEqual({ ok: true, country: "BR" });
+  });
+
   it("produces the header Oboya Atlas (Go) produces: one test vector, asserted in both repositories", () => {
     // backend/internal/crm/client_test.go (oboyaatlas) asserts the same header for the same inputs
     expect(signed()).toBe("t=1800000000,v1=a213fb67df823609ad69eb6260bcbd456099821812cf7c81e2bd268a348fac4e");
